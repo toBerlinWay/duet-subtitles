@@ -69,6 +69,7 @@
     $('#lang').value = lang;
     for (const e of $$('[data-i]')) e.textContent = t(e.dataset.i);
     for (const e of $$('[data-i-html]')) e.innerHTML = titleHtml(t(e.dataset.iHtml));
+    for (const e of $$('[data-i-alt]')) e.alt = t(e.dataset.iAlt);
     for (const e of $$('[data-i-strip]')) e.textContent = stripKey(t(e.dataset.iStrip));
     for (const e of $$('[data-i-label]')) { e.setAttribute('aria-label', t(e.dataset.iLabel)); e.title = t(e.dataset.iLabel); }
     for (const e of $$('[data-shot]')) e.src = `assets/shots/${L.shots}/${e.dataset.shot}.webp`;

@@ -182,6 +182,8 @@
   .foot .mark { margin: 0 4px 0 0; }
 
   /* features: each one a movement with its plate */
+  .shelf { margin: 44px 0 0; }
+  .shelf img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 34px 60px -34px rgba(31, 40, 49, .55); }
   .mvt { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; margin-top: 88px; }
   .mvt:first-of-type { margin-top: 56px; }
   .mvt.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
@@ -347,6 +349,16 @@
         <figure class="plate"><img src="assets/shots/en/5.webp" data-shot="5" width="1080" height="420" alt="" loading="lazy"></figure>
       </article>
       <div class="staff-end" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section id="languages">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 data-i="langTitle"></h2>
+        <p data-i="langLead"></p>
+      </div>
+      <figure class="shelf"><img src="assets/art/shelf.webp" data-i-alt="langAlt" width="1040" height="860" alt="" loading="lazy"></figure>
     </div>
   </section>
 
