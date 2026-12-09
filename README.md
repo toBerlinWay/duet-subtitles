@@ -1,44 +1,72 @@
-<p align="center"><img src="extension/icons/128.png" width="96" height="96" alt=""></p>
+<a href="https://toberlinway.github.io/duet-subtitles/"><img src=".github/readme/banner-en.webp" alt="Duet: dual subtitles for YouTube, lined up sentence by sentence"></a>
 
-<h1 align="center">Duet</h1>
-<p align="center"><b>Sentence-aligned dual subtitles for YouTube</b><br>
-The original on top, your language below, cut sentence by sentence so both lines always match.</p>
+<p align="center">
+  <a href="https://toberlinway.github.io/duet-subtitles/"><b>Project page</b></a>
+  &emsp;
+  <a href="#install"><b>Install</b></a>
+  &emsp;
+  <a href="README.zh-CN.md"><b>简体中文</b></a>
+</p>
 
-<p align="center">English · <a href="README.zh-CN.md">简体中文</a></p>
-
----
+Duet is a Chrome extension that shows YouTube's captions and a translation together: the original on top,
+your language below. It cuts both lines where each sentence ends, so the line underneath is always the
+translation of the line above.
 
 ## Why
 
-YouTube's auto-generated captions are cut wherever the line gets full, usually in the middle of a sentence.
-Translate those pieces and the translation comes out as half sentences too. Duet re-cuts the captions into
-whole sentences and keeps the translation on the same sentence.
+YouTube starts a new caption whenever the line fills up, which is often halfway through a sentence.
+The translation is made from those pieces, so it arrives in pieces too, and sometimes wrong.
 
-## Features
+<img src=".github/readme/compare-en.webp" alt="The same sentence cut by YouTube into two half-sentences with a wrong translation, and cut by Duet into one whole sentence with the right translation">
 
-- **Two languages at once**: any translation language YouTube offers. Show both, the translation only, or the original only.
-- **Sentence by sentence**: a sentence that fits on one line stays on one line. A longer one is split only where both
-  languages can be split at the same place; otherwise it wraps to two lines. No language-specific rules: it works the
-  same for Chinese, Japanese, Thai, German, Arabic... When YouTube's machine translation puts a word at the end of the
-  previous line ("Sí. Como" / "sabes, llevo años…"), Duet moves it back where it belongs.
-- **Made for learning**: <kbd>A</kbd> previous sentence · <kbd>S</kbd> replay · <kbd>D</kbd> next sentence.
-  Point at the subtitles and they stop changing while you read.
-- **Export**: save both languages as an `.srt` file.
-- **Your style**: font, size, colour, background, outline, line gap. Drag the subtitles anywhere; they snap to the centre and bottom.
-- **Light and private**: no account, no server, no analytics. Captions and translations come from YouTube itself.
-  Translations you have loaded are remembered for 7 days in your browser, so YouTube's rate limit is rarely hit.
+Duet re-cuts the captions into whole sentences and keeps the translation on the same sentence. It has no
+rules for particular languages, so it works the same for Chinese, Japanese, Thai, German or Arabic. When
+YouTube's machine translation puts a word at the end of the wrong line, Duet moves it back.
 
-The interface is available in English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español and Português.
+## What it does
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/shots/en/2.webp" alt="The translation menu above the subtitles">
+      <p><b>Any language YouTube translates into.</b> Pick it in the menu above the subtitles. Show both lines, just the translation, or just the original.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/shots/en/3.webp" alt="The style panel with font, size and colour settings">
+      <p><b>Fonts, sizes and colours.</b> Style each line separately. Drag the subtitles anywhere on the video; they snap to the centre and the bottom.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/shots/en/4.webp" alt="The replay hint shown after pressing S">
+      <p><b>Made for listening practice.</b> <kbd>A</kbd> goes back a sentence, <kbd>S</kbd> plays it again, <kbd>D</kbd> moves on. Point at the subtitles and they stay put while you read.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/shots/en/5.webp" alt="A video next to the exported .srt file with both languages">
+      <p><b>Both languages in one .srt file.</b> Save the whole video's subtitles for any video player or flashcard app.</p>
+    </td>
+  </tr>
+</table>
+
+The menus are in English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español and Português.
 
 ## Install
 
-- **Chrome Web Store**: coming soon.
-- **From source**: download this repository, open `chrome://extensions`, turn on *Developer mode*,
-  click *Load unpacked* and choose the `extension` folder.
+1. **From the Chrome Web Store**: coming soon.
+   Until then, [download this repository](https://github.com/toBerlinWay/duet-subtitles/archive/refs/heads/main.zip) and unzip it.
+2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the `extension` folder.
+3. Open a YouTube video and turn on **CC**. Point at the subtitles to open the menu.
 
-Then open a YouTube video and turn on **CC**. Hover the subtitles for the menu.
+## Privacy
 
-## How the sentence alignment works
+No account, no server of its own, no analytics. Captions and translations come from YouTube. Your settings are
+kept in Chrome, and translations you have loaded are remembered in your browser for 7 days so YouTube is not
+asked twice. Details: [privacy policy](https://toberlinway.github.io/duet-subtitles/privacy.html).
+
+<details>
+<summary><b>How the sentence alignment works</b></summary>
+
+<br>
 
 `extension/src/split.js` takes YouTube's caption data for the original and the translation and:
 
@@ -51,7 +79,12 @@ Then open a YouTube video and turn on **CC**. Hover the subtitles for the menu.
 
 Whenever it is unsure it falls back to YouTube's own lines.
 
-## Development
+</details>
+
+<details>
+<summary><b>Development</b></summary>
+
+<br>
 
 ```
 extension/          the extension (load this folder unpacked)
@@ -63,6 +96,7 @@ extension/          the extension (load this folder unpacked)
 store/              Chrome Web Store copy and images
 docs/               the project page (GitHub Pages) and privacy policy
 work/tests/         tests and tools (Node 20+, Chrome)
+work/readme/        sources for the images in this README
 ```
 
 Tests run in an isolated, headless Chrome with its own temporary profile:
@@ -74,11 +108,14 @@ node work/tests/split-repair.js   # fixes for YouTube's machine translation (no 
 
 They need caption samples in `work/fixtures/`, which are not in the repository (they are other people's captions).
 `node work/tests/fetch-langs.js <videoId> 90 <lang>...` saves some, slowly, so YouTube's rate limit is not triggered.
+If YouTube asks the test browser to sign in to prove it is not a bot, set `DUALSUB_PROXY` (for example
+`socks5://127.0.0.1:1080`) to send it through another connection.
 
-## Privacy
+</details>
 
-Duet does not collect, store or send any personal data. See [docs/privacy.md](docs/privacy.md).
+<br>
 
-## License
+<p align="center"><img src="docs/assets/art/lyre.webp" width="160" alt=""></p>
 
-[MIT](LICENSE). YouTube is a trademark of Google LLC; Duet is not affiliated with or endorsed by Google.
+<p align="center"><sub><a href="LICENSE">MIT License</a>. YouTube is a trademark of Google LLC; Duet is not affiliated with or endorsed by Google.<br>
+Screenshots show the trailer for <i>Spider-Man: Across the Spider-Verse</i> with YouTube's own captions and translations.</sub></p>

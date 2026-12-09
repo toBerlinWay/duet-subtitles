@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- README banner, drawn like the title page of a duet score.
+     Render: node work/tests/render.js "work/readme/banner.html?lang=en" .github/readme/banner-en.webp 1280 560 2
+             node work/tests/render.js "work/readme/banner.html?lang=zh" .github/readme/banner-zh.webp 1280 560 2 -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Old Standard"; src: url(../../docs/assets/fonts/old-standard-400.woff2); font-weight: 400; }
+  @font-face { font-family: "Old Standard"; src: url(../../docs/assets/fonts/old-standard-400-italic.woff2); font-weight: 400; font-style: italic; }
+  @font-face { font-family: "Old Standard"; src: url(../../docs/assets/fonts/old-standard-700.woff2); font-weight: 700; }
+  @font-face { font-family: "Duet Serif SC"; src: url(../../docs/assets/fonts/noto-serif-zh-cn-400.woff2); font-weight: 400; }
+  :root {
+    --paper: #f1f0f7; --ink: #1f2831; --hair: rgba(31, 40, 49, .22);
+    --voice-o: #16656a; --voice-t: #ad4230; --lit: #f9c87b;
+    --serif: "Old Standard", "Duet Serif SC", "Songti SC", "SimSun", serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 560px; overflow: hidden; }
+  body {
+    background: var(--paper) url(../../docs/assets/art/paper.webp) repeat;
+    color: var(--ink); font-family: var(--serif);
+    padding: 26px;
+  }
+  /* double rule, as on an engraved title page */
+  .frame { position: relative; height: 100%; border: 1px solid var(--ink); padding: 6px; }
+  .frame > .inner { height: 100%; border: 1px solid var(--hair); position: relative; padding: 36px 64px 0; }
+  .birds { position: absolute; right: 52px; top: 26px; width: 380px; mix-blend-mode: multiply; }
+  h1 { font-weight: 400; font-size: 118px; line-height: .9; letter-spacing: -.01em; }
+  .sub { margin-top: 14px; font-size: 28px; line-height: 1.3; max-width: 720px; }
+  .sub i { color: var(--voice-o); }
+  :lang(zh) .sub { font-size: 27px; letter-spacing: .02em; white-space: nowrap; }
+
+  /* the two-voice system at the foot of the page */
+  .system { position: absolute; left: 64px; bottom: 40px; display: grid; grid-template-columns: 92px 18px auto; align-items: stretch; }
+  .labels { display: grid; grid-template-rows: 1fr 1fr; font-style: italic; font-size: 17px; color: #4a5560; text-align: right; padding-right: 10px; }
+  .labels span { align-self: center; }
+  :lang(zh) .labels span + span { font-style: normal; font-size: 16px; }
+  :lang(zh) .sub i { font-style: normal; }
+  .brace { border: 1.5px solid var(--ink); border-right: 0; border-radius: 14px 0 0 14px; margin: 10px 0; }
+  .staves { position: relative; border-left: 1px solid var(--ink); background: rgba(249, 200, 123, .5); }
+  /* final double bar: a thin line and a thick one, as at the end of a piece */
+  .staves::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 9px; border-left: 1px solid var(--ink); border-right: 4px solid var(--ink); margin-right: 0; box-sizing: border-box; }
+  .voice { position: relative; height: 72px; display: flex; align-items: flex-end; gap: 0; padding: 0 48px 10px 18px; border-bottom: 1px solid var(--hair); }
+  .voice + .voice { border-bottom: 0; }
+  .w { position: relative; display: inline-block; font-size: 25px; white-space: pre; }
+  .w::before { content: "\2669"; position: absolute; left: 2px; top: -30px; font-family: "Segoe UI Symbol", serif; font-size: 22px; }
+  .o .w { color: var(--voice-o); }
+  .t .w { color: var(--voice-t); }
+  .t .w::before { top: -28px; }
+</style>
+</head>
+<body>
+<div class="frame"><div class="inner">
+  <img class="birds" src="../../docs/assets/art/birds.webp" alt="">
+  <h1>Duet</h1>
+  <p class="sub" id="sub"></p>
+  <div class="system">
+    <div class="labels"><span>English</span><span id="tl"></span></div>
+    <div class="brace"></div>
+    <div class="staves" id="staves">
+      <div class="voice o" id="o"></div>
+      <div class="voice t" id="t"></div>
+    </div>
+  </div>
+</div></div>
+<script>
+  const zh = new URLSearchParams(location.search).get('lang') === 'zh';
+  document.documentElement.lang = zh ? 'zh' : 'en';
+  document.getElementById('sub').innerHTML = zh
+    ? 'YouTube 双语字幕，<i>逐句对齐</i>。<br>上面是原文，下面是翻译，两行说的总是同一句。'
+    : 'Dual subtitles for YouTube, lined up <i>sentence by sentence</i>. The line below always translates the line above.';
+  document.getElementById('tl').textContent = zh ? '简体中文' : 'Español';
+  const orig = ['I ', 'can ', 'hear ', 'you ', 'being ', 'quiet, ', 'Mom.'];
+  // translation pieces, split where a reader would pause, so each gets a note like a sung syllable
+  const trans = zh ? ['妈妈，', '我', '能', '听见', '你', '很', '安静。'] : ['Puedo ', 'oír ', 'que ', 'estás ', 'callada, ', 'mamá.'];
+  const put = (id, words) => { const el = document.getElementById(id); for (const w of words) { const s = document.createElement('span'); s.className = 'w'; s.textContent = w; el.append(s); } return el; };
+  put('o', orig); put('t', trans);
+</script>
+</body>
+</html>
