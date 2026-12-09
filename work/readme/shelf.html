@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!-- README shelf: nine CD jewel cases seen from the spine, one per interface language.
+     Render: node work/tests/render.js work/readme/shelf.html .github/readme/shelf.webp 960 800 2 -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Old Standard"; src: url(../../docs/assets/fonts/old-standard-400.woff2); font-weight: 400; }
+  @font-face { font-family: "Old Standard"; src: url(../../docs/assets/fonts/old-standard-400-italic.woff2); font-weight: 400; font-style: italic; }
+  @font-face { font-family: "Old Standard"; src: url(../../docs/assets/fonts/old-standard-700.woff2); font-weight: 700; }
+  :root {
+    --paper: #f1f0f7; --ink: #1f2831; --teal: #16656a; --coral: #ad4230; --amber: #f9c87b; --cream: #f4efe4;
+    --serif: "Old Standard", "Yu Mincho", "SimSun", "Batang", serif;
+    --cjk: "SimSun", "Yu Mincho", "Batang", serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 960px; height: 800px; background: transparent; overflow: hidden; }
+  .shelf { position: absolute; left: 30px; top: 22px; display: flex; }
+  /* soft shadow the row casts on the surface it stands on */
+  .shelf::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -22px; height: 26px; background: radial-gradient(closest-side, rgba(20, 24, 30, .32), transparent); filter: blur(4px); }
+
+  /* one jewel case seen edge-on: clear hinge caps at both ends, clear rails at both sides */
+  .case { position: relative; width: 100px; height: 740px; padding: 40px 6px; }
+  .case::before { content: ""; position: absolute; inset: 0; border-radius: 3px;
+    background:
+      linear-gradient(90deg, rgba(255,255,255,.55) 0 1px, rgba(190,196,206,.28) 1px 5px, rgba(255,255,255,.7) 5px 6px, transparent 6px calc(100% - 6px), rgba(255,255,255,.7) calc(100% - 6px) calc(100% - 5px), rgba(170,176,188,.32) calc(100% - 5px) calc(100% - 1px), rgba(255,255,255,.5) calc(100% - 1px)),
+      rgba(214, 219, 228, .38);
+    box-shadow: inset 0 0 0 1px rgba(40, 48, 60, .35); }
+  /* the hinge: two clear blocks with a moulded slot, top and bottom */
+  .cap { position: absolute; left: 0; right: 0; height: 40px; z-index: 2;
+    background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(205,211,222,.45) 45%, rgba(150,158,172,.45));
+    border: 1px solid rgba(40, 48, 60, .35); }
+  .cap.top { top: 0; border-radius: 3px 3px 0 0; }
+  .cap.bot { bottom: 0; border-radius: 0 0 3px 3px; transform: scaleY(-1); }
+  .cap::before, .cap::after { content: ""; position: absolute; top: 9px; width: 30px; height: 16px; border-radius: 3px;
+    background: linear-gradient(180deg, rgba(60,68,82,.30), rgba(255,255,255,.35)); box-shadow: inset 0 1px 0 rgba(0,0,0,.18); }
+  .cap::before { left: 9px; } .cap::after { right: 9px; }
+  /* gloss running down the front of the case */
+  .gloss { position: absolute; inset: 40px 6px; z-index: 3; pointer-events: none;
+    background: linear-gradient(90deg, rgba(255,255,255,.0) 0 18%, rgba(255,255,255,.10) 24%, rgba(255,255,255,0) 34%, rgba(255,255,255,0) 80%, rgba(255,255,255,.06) 88%, rgba(255,255,255,0)); }
+
+  /* the printed spine card inside */
+  .card { position: relative; height: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 16px 0 14px; color: var(--ink); background: var(--paper); }
+  .card.textured { background: var(--paper) url(../../docs/assets/art/paper.webp) repeat; }
+  .card.teal { background: var(--teal); color: var(--cream); }
+  .card.coral { background: var(--coral); color: var(--cream); }
+  .card.amber { background: var(--amber); color: var(--ink); }
+  .card.ink { background: var(--ink); color: var(--cream); }
+  .card.cream { background: var(--cream) url(../../docs/assets/art/paper.webp) repeat; background-blend-mode: multiply; }
+  .icon { width: 34px; height: 34px; flex: none; }
+  .title { writing-mode: vertical-rl; font-family: var(--serif); font-size: 58px; line-height: 1; margin-top: 16px; letter-spacing: .01em; flex: none; }
+  .title.ital { font-style: italic; }
+  .tag { writing-mode: vertical-rl; font-family: var(--serif); font-size: 15px; line-height: 1.15; margin-top: 16px; max-height: 250px; flex: none; opacity: .92; }
+  .tag.cjk { font-family: var(--cjk); text-orientation: upright; letter-spacing: .12em; font-size: 16px; }
+  .art { flex: 1; width: 100%; position: relative; margin: 14px 0 4px; overflow: hidden; }
+  .foot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 5px; margin-top: 10px; font-family: var(--serif); }
+  .no { font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+  .lang { font-size: 13px; font-style: italic; writing-mode: vertical-rl; }
+  .lang.cjk { font-style: normal; font-family: var(--cjk); text-orientation: upright; }
+
+  /* artwork kinds */
+  .staff { position: absolute; top: 0; bottom: 0; left: 50%; width: 42px; transform: translateX(-50%);
+    background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 10px); opacity: .55;
+    -webkit-mask: linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+  .notes { position: absolute; inset: 0; }
+  .notes i { position: absolute; width: 11px; height: 8px; border-radius: 50%; transform: rotate(-20deg); background: currentColor; }
+  .notes i::after { content: ""; position: absolute; left: 10px; bottom: 3px; width: 1.4px; height: 26px; background: currentColor; transform: rotate(20deg); transform-origin: bottom; }
+  .engr { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); width: 230px; mix-blend-mode: multiply; }
+  .engr.lyre { transform: translate(-50%, -50%); width: 84px; }
+  .dark .engr { filter: invert(1); mix-blend-mode: screen; }
+  .bars { position: absolute; inset: 8% 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; }
+  .bars b { display: block; height: 7px; border-radius: 4px; background: currentColor; }
+  .bars b:nth-child(odd) { opacity: .9; } .bars b:nth-child(even) { opacity: .45; }
+</style>
+</head>
+<body>
+<div class="shelf" id="shelf"></div>
+<script>
+  // one album per interface language; the tagline is each language's own store name, shortened
+  const ALBUMS = [
+    { lang: 'English', tag: 'Sentence-aligned dual subtitles', card: 'textured', art: 'staff', accent: '#16656a' },
+    { lang: '简体中文', cjk: true, tag: '逐句对齐双字幕', card: 'teal dark', art: 'birds' },
+    { lang: '繁體中文', cjk: true, tag: '逐句對齊雙字幕', card: 'amber', art: 'notes', accent: '#ad4230' },
+    { lang: '日本語', cjk: true, tag: '一文ずつ対訳の二言語字幕', card: 'coral dark', art: 'bars' },
+    { lang: '한국어', tag: '문장 단위로 맞춘 이중 자막', card: 'ink dark', art: 'staff', accent: '#f9c87b', ital: true },
+    { lang: 'Deutsch', tag: 'Satzgenaue Doppel-Untertitel', card: 'cream', art: 'lyre' },
+    { lang: 'Français', tag: 'Sous-titres alignés phrase par phrase', card: 'teal dark', art: 'notes', accent: '#f9c87b', ital: true },
+    { lang: 'Español', tag: 'Subtítulos alineados por frase', card: 'textured', art: 'birds' },
+    { lang: 'Português', tag: 'Legendas alinhadas por frase', card: 'coral dark', art: 'staff', accent: '#f4efe4' },
+  ];
+  // a fixed little melody, so every render is the same
+  const MELODY = [.12, .2, .26, .35, .41, .5, .57, .63, .71, .8, .86];
+  const LINE = (i) => 21 + ((i * 7) % 5 - 2) * 5; // which staff line or space the note sits on
+  const shelf = document.getElementById('shelf');
+  ALBUMS.forEach((a, k) => {
+    const art = a.art === 'staff' ? `<div class="staff"></div><div class="notes">${MELODY.map((y, i) => `<i style="top:${y * 100}%;left:calc(50% - 6px + ${(LINE(i + k) - 21)}px);color:${a.accent}"></i>`).join('')}</div>`
+      : a.art === 'notes' ? `<div class="notes">${MELODY.filter((_, i) => i % 2 === 0).map((y, i) => `<i style="top:${y * 100}%;left:calc(50% - 6px + ${(i % 3 - 1) * 12}px);color:${a.accent};transform:rotate(-20deg) scale(1.5)"></i>`).join('')}</div>`
+      : a.art === 'bars' ? `<div class="bars">${[46, 30, 54, 38, 50, 24, 44, 34].map((w) => `<b style="width:${w}px"></b>`).join('')}</div>`
+      : `<img class="engr ${a.art}" src="../../docs/assets/art/${a.art}.webp" alt="">`;
+    shelf.insertAdjacentHTML('beforeend', `
+      <div class="case">
+        <div class="cap top"></div>
+        <div class="card ${a.card}">
+          <img class="icon" src="../../store/icon.svg" alt="">
+          <div class="title${a.ital ? ' ital' : ''}">Duet</div>
+          <div class="tag${a.cjk ? ' cjk' : ''}">${a.tag}</div>
+          <div class="art">${art}</div>
+          <div class="foot"><span class="lang${a.cjk ? ' cjk' : ''}">${a.lang}</span><span class="no">${String(k + 1).padStart(2, '0')}</span></div>
+        </div>
+        <div class="gloss"></div>
+        <div class="cap bot"></div>
+      </div>`);
+  });
+</script>
+</body>
+</html>

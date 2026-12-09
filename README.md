@@ -48,7 +48,12 @@ YouTube's machine translation puts a word at the end of the wrong line, Duet mov
   </tr>
 </table>
 
-The menus are in English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español and Português.
+## Nine languages
+
+<p align="center"><img src=".github/readme/shelf.webp" width="760" alt="Nine CD cases on a shelf, one Duet album per interface language: English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português"></p>
+
+The menus, the help and the project page are all in English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch,
+Français, Español and Português. Duet picks the one your Chrome uses.
 
 ## Install
 

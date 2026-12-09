@@ -43,7 +43,11 @@ Duet 把字幕重新切成完整的句子，翻译对着同一句话。它不靠
   </tr>
 </table>
 
-界面有 English、简体中文、繁體中文、日本語、한국어、Deutsch、Français、Español、Português 九种语言。
+## 九种语言
+
+<p align="center"><img src=".github/readme/shelf.webp" width="760" alt="架子上九个 CD 盒，每种界面语言一张 Duet 专辑：English、简体中文、繁體中文、日本語、한국어、Deutsch、Français、Español、Português"></p>
+
+菜单、使用说明和项目主页都有 English、简体中文、繁體中文、日本語、한국어、Deutsch、Français、Español、Português 九种语言，Duet 会跟着你的 Chrome 语言自动切换。
 
 ## 安装
 
