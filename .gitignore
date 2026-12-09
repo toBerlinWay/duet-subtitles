@@ -19,3 +19,6 @@ PRODUCT.md
 
 # local helper for filling in the store dashboard (has local paths)
 store/填表助手.html
+
+# Xiaohongshu post images (personal social media, not part of the project)
+work/xhs/
