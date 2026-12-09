@@ -1,0 +1,20 @@
+{
+  "extName": {
+    "message": "Duet: Sentence-Aligned Dual Subtitles for YouTube"
+  },
+  "extDescription": {
+    "message": "Dual subtitles for YouTube: original and translation cut sentence by sentence to always match."
+  },
+  "popupOn": {
+    "message": "Show dual subtitles"
+  },
+  "popupHow": {
+    "message": "Open a YouTube video and turn on CC. Hover the subtitles for the menu."
+  },
+  "popupKeys": {
+    "message": "A previous · S replay · D next"
+  },
+  "popupSource": {
+    "message": "Source code"
+  }
+}

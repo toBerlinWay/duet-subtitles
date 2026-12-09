@@ -1,0 +1,20 @@
+{
+  "extName": {
+    "message": "Duet : sous-titres bilingues alignés phrase par phrase pour YouTube"
+  },
+  "extDescription": {
+    "message": "Sous-titres bilingues pour YouTube : original et traduction découpés phrase par phrase, toujours alignés."
+  },
+  "popupOn": {
+    "message": "Afficher les sous-titres bilingues"
+  },
+  "popupHow": {
+    "message": "Ouvrez une vidéo YouTube et activez CC. Survolez les sous-titres pour voir le menu."
+  },
+  "popupKeys": {
+    "message": "A précédente · S réécouter · D suivante"
+  },
+  "popupSource": {
+    "message": "Code source"
+  }
+}

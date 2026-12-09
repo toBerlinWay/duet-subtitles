@@ -1,0 +1,20 @@
+{
+  "extName": {
+    "message": "Duet: Satzgenaue Doppel-Untertitel für YouTube"
+  },
+  "extDescription": {
+    "message": "Doppel-Untertitel für YouTube: Original und Übersetzung Satz für Satz geschnitten, damit beide Zeilen passen."
+  },
+  "popupOn": {
+    "message": "Doppel-Untertitel anzeigen"
+  },
+  "popupHow": {
+    "message": "Öffne ein YouTube-Video und schalte CC ein. Fahre über die Untertitel, um das Menü zu sehen."
+  },
+  "popupKeys": {
+    "message": "A zurück · S wiederholen · D weiter"
+  },
+  "popupSource": {
+    "message": "Quellcode"
+  }
+}

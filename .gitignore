@@ -1,0 +1,18 @@
+# test data: YouTube captions of other people's videos, kept locally only
+work/fixtures/
+work/logs/
+work/chrome-test-profile/
+work/extension-dev/
+
+# raw image drafts (the chosen ones are copied into store/images)
+store/images/mj/
+
+# packaged builds
+*.zip
+dist/
+work/chrome-test-profile-*/
+work/shots/
+
+# internal design notes and review renders (not part of the project)
+.impeccable/
+PRODUCT.md

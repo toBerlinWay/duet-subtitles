@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duet privacy policy</title>
+<meta name="description" content="Duet does not collect, store or send any personal data.">
+<meta name="theme-color" content="#f1f0f7">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<style>
+  @font-face { font-family: "Old Standard"; src: url(assets/fonts/old-standard-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Old Standard"; src: url(assets/fonts/old-standard-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+  :root { --paper: #f1f0f7; --ink: #1f2831; --ink-2: #4a5361; --hair: rgba(31, 40, 49, .16); --voice-o: #16656a; }
+  * { box-sizing: border-box; }
+  html { scrollbar-color: #9aa1ad var(--paper); }
+  body { margin: 0; color: var(--ink); background: var(--paper) url(assets/art/paper.webp) repeat; background-size: 512px; font: 17px/1.65 "Segoe UI", system-ui, -apple-system, Arial, "Microsoft YaHei", "PingFang SC", sans-serif; -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(249, 200, 123, .7); }
+  :focus-visible { outline: 2px solid var(--voice-o); outline-offset: 3px; }
+  a { color: var(--voice-o); text-underline-offset: .2em; }
+  .wrap { width: min(720px, 100% - 32px); margin: 0 auto; }
+  header { border-bottom: 1px solid var(--hair); }
+  header .wrap { display: flex; align-items: center; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 700 23px/1 "Old Standard", serif; }
+  .brand img { width: 30px; height: 30px; }
+  main { padding: 56px 0 72px; }
+  h1, h2 { font-family: "Old Standard", "Songti SC", "SimSun", serif; font-weight: 400; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(34px, 5vw, 48px); line-height: 1.1; }
+  h2 { font-size: 30px; margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--hair); }
+  .date { color: var(--ink-2); font-size: 15px; margin: 10px 0 30px; }
+  p { margin: 0 0 18px; max-width: 38em; }
+  b { font-weight: 600; }
+  code { font: 15px Consolas, "Cascadia Mono", monospace; background: rgba(31, 40, 49, .06); padding: 1px 5px; border-radius: 3px; }
+  footer { padding: 0 0 40px; color: var(--ink-2); font-size: 14px; }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="./"><img src="assets/icon.svg" alt="" width="30" height="30">Duet</a></div></header>
+<main class="wrap">
+  <h1>Duet privacy policy</h1>
+  <p class="date">Last updated: 13 November 2026</p>
+  <p>Duet shows two subtitle tracks at once on YouTube. It does not collect, store or send any personal data.</p>
+  <p><b>What Duet reads.</b> On <code>www.youtube.com</code> pages only, it reads the captions the YouTube player loads and asks YouTube for the translated captions of the same video. These requests go only to YouTube.</p>
+  <p><b>What Duet keeps.</b> Your settings (language, display mode, font, colours, position) are saved with <code>chrome.storage.sync</code>, so Chrome can sync them between your own devices. Translations you have loaded are kept for up to 7 days in your browser's storage for youtube.com, so they do not have to be fetched again. Nothing leaves your browser.</p>
+  <p><b>What Duet does not do.</b> No accounts, no analytics, no advertising, no tracking, no servers of its own, and no selling or sharing of data with anyone.</p>
+  <p><b>Contact.</b> Questions go to the issue tracker: <a href="https://github.com/toBerlinWay/duet-subtitles/issues">github.com/toBerlinWay/duet-subtitles/issues</a>.</p>
+
+  <h2 lang="zh-Hans">Duet 隐私政策</h2>
+  <div lang="zh-Hans">
+    <p class="date">最后更新：2026 年 11 月 13 日</p>
+    <p>Duet 在 YouTube 上同时显示两种字幕，不收集、不保存、不传送任何个人资料。</p>
+    <p><b>读取什么。</b>只在 <code>www.youtube.com</code> 页面上读取 YouTube 播放器加载的字幕，并向 YouTube 请求同一视频的翻译字幕。这些请求只发给 YouTube。</p>
+    <p><b>保存什么。</b>你的设置（语言、显示方式、字体、颜色、位置）用 <code>chrome.storage.sync</code> 保存，Chrome 可以在你自己的设备之间同步。看过的翻译在浏览器里保存最多 7 天，不用重新加载。所有资料都不会离开你的浏览器。</p>
+    <p><b>不做什么。</b>不需要账号，没有统计，没有广告，不追踪，没有自己的服务器，也不出售或分享任何资料。</p>
+    <p><b>联系。</b>有问题请到 <a href="https://github.com/toBerlinWay/duet-subtitles/issues">github.com/toBerlinWay/duet-subtitles/issues</a> 提出。</p>
+  </div>
+</main>
+<footer><div class="wrap">YouTube is a trademark of Google LLC. Duet is not affiliated with Google.</div></footer>
+</body>
+</html>

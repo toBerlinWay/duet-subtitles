@@ -1,0 +1,20 @@
+{
+  "extName": {
+    "message": "Duet 雙語字幕：YouTube 逐句對齊雙字幕"
+  },
+  "extDescription": {
+    "message": "YouTube 雙語字幕：原文與翻譯按完整句子重新切分對齊，上下兩行永遠對得上。"
+  },
+  "popupOn": {
+    "message": "顯示雙語字幕"
+  },
+  "popupHow": {
+    "message": "打開 YouTube 影片，再打開 CC。滑鼠移到字幕上就會出現選單。"
+  },
+  "popupKeys": {
+    "message": "A 上一句 · S 重播 · D 下一句"
+  },
+  "popupSource": {
+    "message": "原始碼"
+  }
+}

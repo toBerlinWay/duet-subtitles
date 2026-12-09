@@ -1,0 +1,20 @@
+{
+  "extName": {
+    "message": "Duet: subtítulos dobles alineados por frase para YouTube"
+  },
+  "extDescription": {
+    "message": "Subtítulos dobles para YouTube: original y traducción cortados frase por frase para que siempre coincidan."
+  },
+  "popupOn": {
+    "message": "Mostrar subtítulos dobles"
+  },
+  "popupHow": {
+    "message": "Abre un vídeo de YouTube y activa CC. Pasa el ratón por los subtítulos para ver el menú."
+  },
+  "popupKeys": {
+    "message": "A anterior · S repetir · D siguiente"
+  },
+  "popupSource": {
+    "message": "Código fuente"
+  }
+}

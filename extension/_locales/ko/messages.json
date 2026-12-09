@@ -1,0 +1,20 @@
+{
+  "extName": {
+    "message": "Duet: 문장 단위로 맞춘 YouTube 이중 자막"
+  },
+  "extDescription": {
+    "message": "YouTube 이중 자막: 원문과 번역을 문장 단위로 나눠, 위아래 두 줄이 항상 맞아떨어집니다."
+  },
+  "popupOn": {
+    "message": "이중 자막 표시"
+  },
+  "popupHow": {
+    "message": "YouTube 동영상을 열고 CC를 켜세요. 자막 위에 마우스를 올리면 메뉴가 나타납니다."
+  },
+  "popupKeys": {
+    "message": "A 이전 · S 다시 듣기 · D 다음"
+  },
+  "popupSource": {
+    "message": "소스 코드"
+  }
+}

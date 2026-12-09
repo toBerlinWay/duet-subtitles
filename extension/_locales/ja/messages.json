@@ -1,0 +1,20 @@
+{
+  "extName": {
+    "message": "Duet：YouTube の二言語字幕（一文ずつ対訳）"
+  },
+  "extDescription": {
+    "message": "YouTube を二言語字幕で。原文と翻訳を一文ずつ切り分けるので、上下の行がいつもぴったり対応します。"
+  },
+  "popupOn": {
+    "message": "二言語字幕を表示"
+  },
+  "popupHow": {
+    "message": "YouTube の動画を開いて CC をオンにします。字幕にマウスを乗せるとメニューが出ます。"
+  },
+  "popupKeys": {
+    "message": "A 前の文 · S もう一度 · D 次の文"
+  },
+  "popupSource": {
+    "message": "ソースコード"
+  }
+}

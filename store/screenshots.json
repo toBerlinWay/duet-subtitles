@@ -1,0 +1,23 @@
+{
+  "video": "cqGjhVJWtEg",
+  "subtitleSize": 28,
+  "letterboxTop": 0.122,
+  "shots": [
+    { "time": 61, "action": "none" },
+    { "time": 41, "action": "trans" },
+    { "time": 25, "action": "style" },
+    { "time": 21, "action": "flash" },
+    { "time": 56, "action": "none", "srt": true, "srtFrom": 54 }
+  ],
+  "locales": {
+    "en":    { "ui": "en-US", "tlang": "ja", "captions": ["Two languages, perfectly aligned sentence by sentence", "Every translation language YouTube supports", "Fully customizable fonts, sizes, and colors", "Replay or jump between sentences with A / S / D", "Export bilingual subtitles as an .srt file"] },
+    "zh_CN": { "ui": "zh-CN", "tlang": "zh-Hans", "captions": ["双语字幕，整句对齐显示", "支持 YouTube 所有可翻译语言", "字体、颜色与大小随心调整", "A / S / D 快捷键单句精听与重播", "一键导出双语 .srt 字幕文件"] },
+    "zh_TW": { "ui": "zh-TW", "tlang": "zh-Hant", "captions": ["雙語字幕，整句對齊顯示", "支援 YouTube 所有可翻譯語言", "字體、顏色與大小隨心調整", "A / S / D 快捷鍵單句精聽與重播", "一鍵匯出雙語 .srt 字幕檔"] },
+    "ja":    { "ui": "ja", "tlang": "ja", "captions": ["二つの言語を、一文ずつぴったり表示", "YouTube が翻訳できる言語にすべて対応", "フォント・サイズ・色を自由に", "A / S / D で前の文・もう一度・次の文", "二言語字幕を .srt で書き出し"] },
+    "ko":    { "ui": "ko", "tlang": "ko", "captions": ["두 언어를 문장 단위로 딱 맞춰서", "YouTube가 번역하는 모든 언어 지원", "글꼴, 크기, 색상을 마음대로", "A / S / D로 문장 이동과 다시 듣기", "이중 자막을 .srt 파일로 내보내기"] },
+    "de":    { "ui": "de", "tlang": "de", "captions": ["Zwei Sprachen, Satz für Satz genau ausgerichtet", "Jede Sprache, in die YouTube übersetzen kann", "Schrift, Größe und Farben nach Wunsch", "Mit A / S / D Sätze wiederholen oder springen", "Zweisprachige Untertitel als .srt exportieren"] },
+    "fr":    { "ui": "fr", "tlang": "fr", "captions": ["Deux langues, alignées phrase par phrase", "Toutes les langues que YouTube sait traduire", "Police, taille et couleurs à votre goût", "A / S / D pour réécouter ou changer de phrase", "Exportez les sous-titres bilingues en .srt"] },
+    "es":    { "ui": "es", "tlang": "es", "captions": ["Dos idiomas, alineados frase por frase", "Todos los idiomas a los que YouTube traduce", "Fuente, tamaño y colores a tu gusto", "Repite o salta entre frases con A / S / D", "Exporta los subtítulos bilingües en .srt"] },
+    "pt_BR": { "ui": "pt-BR", "tlang": "pt", "captions": ["Dois idiomas, alinhados frase por frase", "Todos os idiomas que o YouTube traduz", "Fonte, tamanho e cores do seu jeito", "Repita ou pule frases com A / S / D", "Exporte legendas bilíngues em .srt"] }
+  }
+}

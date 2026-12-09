@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Store promo images. Open with ?size=marquee (1400x560) or ?size=small (440x280) and render.
+     Background art: Midjourney (store/images/promo-bg-*.png). No taglines: the store asks for little or no text. -->
+<style>
+  html, body { margin: 0; overflow: hidden; background: #0b1117; }
+  .tile { position: relative; overflow: hidden; color: #fff; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+  .bg { position: absolute; inset: 0; background-size: cover; }
+  .shade { position: absolute; inset: 0; }
+  .brand { position: absolute; display: flex; align-items: center; }
+  .brand img { display: block; filter: drop-shadow(0 8px 24px rgba(0,0,0,.45)); }
+  .brand b { font-weight: 700; letter-spacing: .01em; text-shadow: 0 4px 24px rgba(0,0,0,.5); }
+
+  .marquee { width: 1400px; height: 560px; }
+  .marquee .bg { background-image: url(images/promo-bg-wide.png); background-position: center; }
+  .marquee .shade { background: linear-gradient(90deg, rgba(8,12,17,.78) 0%, rgba(8,12,17,.35) 45%, rgba(8,12,17,0) 70%); }
+  .marquee .brand { left: 120px; top: 50%; transform: translateY(-50%); gap: 34px; }
+  .marquee .brand img { width: 176px; height: 176px; }
+  .marquee .brand b { font-size: 120px; }
+
+  .small { width: 440px; height: 280px; }
+  .small .bg { background-image: url(images/promo-bg-small.png); background-position: 30% center; }
+  .small .shade { background: radial-gradient(ellipse at 50% 50%, rgba(8,12,17,.15) 0%, rgba(8,12,17,.55) 75%); }
+  .small .brand { left: 50%; top: 50%; transform: translate(-50%, -50%); flex-direction: column; gap: 6px; }
+  .small .brand img { width: 112px; height: 112px; }
+  .small .brand b { font-size: 46px; }
+</style>
+<div id="tile" class="tile">
+  <div class="bg"></div>
+  <div class="shade"></div>
+  <div class="brand"><img src="../extension/icons/128.png" alt=""><b>Duet</b></div>
+</div>
+<script>
+  const size = new URLSearchParams(location.search).get('size') || 'marquee';
+  document.getElementById('tile').classList.add(size);
+</script>
