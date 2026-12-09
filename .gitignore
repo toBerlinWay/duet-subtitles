@@ -16,3 +16,6 @@ work/shots/
 # internal design notes and review renders (not part of the project)
 .impeccable/
 PRODUCT.md
+
+# local helper for filling in the store dashboard (has local paths)
+store/填表助手.html
