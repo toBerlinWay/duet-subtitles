@@ -8,13 +8,37 @@
   "popupOn": {
     "message": "Afficher les sous-titres bilingues"
   },
-  "popupHow": {
-    "message": "Ouvrez une vidéo YouTube et activez CC. Survolez les sous-titres pour voir le menu."
-  },
-  "popupKeys": {
-    "message": "A précédente · S réécouter · D suivante"
-  },
   "popupSource": {
     "message": "Code source"
+  },
+  "popupTagline": {
+    "message": "Sous-titres YouTube bilingues, phrase par phrase"
+  },
+  "popupStep1": {
+    "message": "Ouvrir une vidéo YouTube"
+  },
+  "popupStep2": {
+    "message": "Activer les sous-titres (CC)"
+  },
+  "popupStep3": {
+    "message": "Pointer les sous-titres pour ouvrir le menu"
+  },
+  "popupPrev": {
+    "message": "Précédent"
+  },
+  "popupReplay": {
+    "message": "Rejouer"
+  },
+  "popupNext": {
+    "message": "Suivant"
+  },
+  "popupPage": {
+    "message": "Page du projet"
+  },
+  "popupReload": {
+    "message": "Cet onglet était ouvert avant l'installation de Duet. Rechargez-le pour commencer."
+  },
+  "popupReloadBtn": {
+    "message": "Recharger l'onglet"
   }
 }

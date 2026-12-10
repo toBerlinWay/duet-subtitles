@@ -253,7 +253,7 @@
     if (state.trans && state.trans.lang === target) return;
     const u = new URL(track.url);
     u.searchParams.set('tlang', target);
-    state.transError = '';
+    if (state.transError !== 'limited') state.transError = '';   // keep the note up while asking again
     cache.translation(u.href, track.headers || undefined).then((json) => {
       if (state.track !== track || resolvedTarget() !== target) return;
       state.trans = { json, lang: target };
@@ -262,8 +262,12 @@
       if (state.track !== track) return;
       state.transError = err && err.status === 429 ? 'limited' : 'failed';
       redraw(true);
+      // YouTube refuses translations per IP for a while (429). Ask again later, a few times, while this video is open.
+      const wait = RETRY_MS[track.retries = (track.retries || 0) + 1];
+      if (state.transError === 'limited' && wait) setTimeout(() => { if (state.track === track && !state.trans) loadTranslation(); }, wait);
     });
   };
+  const RETRY_MS = [0, 20000, 60000, 180000, 600000];
 
   // ====================================================================
   // cues

@@ -3,7 +3,7 @@
   "name": "__MSG_extName__",
   "short_name": "Duet",
   "description": "__MSG_extDescription__",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "default_locale": "en",
   "minimum_chrome_version": "114",
   "icons": {
@@ -19,7 +19,7 @@
       "32": "icons/32.png"
     }
   },
-  "permissions": ["storage"],
+  "permissions": ["storage", "activeTab"],
   "content_scripts": [
     {
       "matches": ["https://www.youtube.com/*"],

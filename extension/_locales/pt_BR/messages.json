@@ -8,13 +8,37 @@
   "popupOn": {
     "message": "Mostrar legendas duplas"
   },
-  "popupHow": {
-    "message": "Abra um vídeo do YouTube e ative o CC. Passe o mouse sobre as legendas para ver o menu."
-  },
-  "popupKeys": {
-    "message": "A anterior · S repetir · D próxima"
-  },
   "popupSource": {
     "message": "Código-fonte"
+  },
+  "popupTagline": {
+    "message": "Legendas duplas no YouTube, frase por frase"
+  },
+  "popupStep1": {
+    "message": "Abra um vídeo no YouTube"
+  },
+  "popupStep2": {
+    "message": "Ative as legendas (CC)"
+  },
+  "popupStep3": {
+    "message": "Aponte para as legendas para abrir o menu"
+  },
+  "popupPrev": {
+    "message": "Anterior"
+  },
+  "popupReplay": {
+    "message": "Repetir"
+  },
+  "popupNext": {
+    "message": "Próxima"
+  },
+  "popupPage": {
+    "message": "Página do projeto"
+  },
+  "popupReload": {
+    "message": "Esta aba foi aberta antes de instalar o Duet. Recarregue para começar."
+  },
+  "popupReloadBtn": {
+    "message": "Recarregar aba"
   }
 }

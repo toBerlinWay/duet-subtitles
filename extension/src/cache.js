@@ -13,7 +13,6 @@
   const memory = new Map();
   const inflight = new Map();
   const stats = { network: 0, memory: 0, stored: 0, shared: 0 };
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // Same video + track + target language = same translation, whatever the signed URL looks like.
   const keyOf = (href) => {
@@ -78,12 +77,9 @@
         const stored = await read(key);
         if (stored) { stats.stored++; memory.set(key, stored); return stored; }
         stats.network++;
-        let res = await doFetch(href, { headers, credentials: 'include' });
-        for (let i = 0; i < 2 && res.status === 429; i++) {   // rate limited: wait a little and try twice more
-          await sleep(1500 * (i + 1));
-          stats.network++;
-          res = await doFetch(href, { headers, credentials: 'include' });
-        }
+        // One request only. When YouTube answers 429, asking again within seconds keeps the limit going;
+        // page.js asks again minutes later instead.
+        const res = await doFetch(href, { headers, credentials: 'include' });
         if (!res.ok) throw res;
         const json = await res.json();
         memory.set(key, json);

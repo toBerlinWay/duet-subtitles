@@ -1,17 +1,72 @@
-:root { color-scheme: dark; }
-body { width: 260px; margin: 0; padding: 14px; background: #14212a; color: #e5e7eb;
-  font: 13px/1.5 Roboto, "Segoe UI", "Microsoft YaHei", "PingFang SC", Arial, sans-serif; }
-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.name { font-size: 15px; font-weight: 600; color: #fff; }
-.ver { font-size: 11px; color: #8b98a5; }
-.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px;
-  background: rgba(255,255,255,.06); cursor: pointer; }
-p { margin: 10px 2px 0; color: #b8c2cc; }
-.keys { color: #8b98a5; font-size: 12px; }
-footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
-a { color: #8b98a5; font-size: 12px; }
-a:hover { color: #fff; }
-.switch { position: relative; width: 34px; height: 19px; flex: none; border: 0; padding: 0; border-radius: 999px; background: rgba(255,255,255,.22); cursor: pointer; transition: background .15s ease; }
-.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: transform .15s ease; }
-.switch.on { background: #f8c048; }
-.switch.on::after { transform: translateX(15px); }
+/* The popup wears the project page's clothes: engraved birds, score paper, a teal and a red voice. */
+@font-face { font-family: "Old Standard"; src: url(old-standard-400-italic.woff2) format("woff2"); font-style: italic; font-weight: 400; }
+:root {
+  color-scheme: light;
+  --paper: #f1f0f7;
+  --ink: #1f2831;
+  --soft: #55606b;
+  --hair: rgba(31, 40, 49, .18);
+  --voice-o: #16656a;
+  --voice-t: #ad4230;
+  --lit: #f9c87b;
+  --serif: "Old Standard", "Times New Roman", serif;
+  --sans: "Segoe UI", system-ui, -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+:lang(zh-TW), :lang(zh-HK) { --sans: "Segoe UI", system-ui, -apple-system, "Microsoft JhengHei", "PingFang TC", sans-serif; }
+:lang(ja) { --sans: "Segoe UI", system-ui, -apple-system, "Yu Gothic UI", "Hiragino Sans", "Meiryo", sans-serif; }
+:lang(ko) { --sans: "Segoe UI", system-ui, -apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+
+* { box-sizing: border-box; }
+body { width: 300px; margin: 0; padding: 18px 20px 14px; color: var(--ink); font: 13px/1.5 var(--sans);
+  background: var(--paper) url(paper.webp); background-size: 256px; }
+
+header { position: relative; min-height: 74px; padding-right: 122px; }
+h1 { margin: -4px 0 0; font: italic 400 38px/1 var(--serif); letter-spacing: .01em; }
+.tagline { margin: 8px 0 0; color: var(--soft); font-size: 12px; line-height: 1.45; text-wrap: balance; }
+:lang(zh) .tagline { word-break: keep-all; }
+.birds { position: absolute; right: -12px; top: -6px; width: 124px; height: auto; mix-blend-mode: multiply; opacity: .9; pointer-events: none; }
+
+.reload { margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid var(--lit); background: rgba(249, 200, 123, .22); }
+.reload p { margin: 0 0 8px; }
+.reload button { font: 600 12.5px/1 var(--sans); color: var(--paper); background: var(--ink); border: 0; border-radius: 4px; padding: 7px 12px; cursor: pointer; }
+
+/* the switch */
+.duet { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 6px; width: 100%; margin: 16px 0 0; padding: 10px 12px 11px;
+  border: 1px solid var(--hair); border-radius: 6px; background: rgba(255, 255, 255, .45); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.duet:hover { background: rgba(255, 255, 255, .7); }
+.score { grid-column: 1 / -1; width: 100%; height: auto; overflow: visible; }
+.brace { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+.staff, .bar { stroke: var(--ink); stroke-opacity: .55; stroke-width: 1; }
+.voice ellipse { stroke: none; }
+.voice line { stroke-width: 1.3; }
+.voice.o ellipse { fill: var(--voice-o); } .voice.o line { stroke: var(--voice-o); }
+.voice.t ellipse { fill: var(--voice-t); } .voice.t line { stroke: var(--voice-t); }
+.voice { transition: opacity .25s ease, transform .25s ease; }
+.rest { fill: var(--soft); opacity: 0; transition: opacity .25s ease; }
+.label { font-size: 13.5px; font-weight: 600; }
+.knob { position: relative; width: 36px; height: 20px; border-radius: 999px; background: var(--hair); transition: background .2s ease; }
+.knob::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgba(31, 40, 49, .3); transition: transform .2s ease; }
+.duet[aria-checked="true"] .knob { background: var(--voice-o); }
+.duet[aria-checked="true"] .knob::after { transform: translateX(16px); }
+.duet[aria-checked="false"] .voice.t { opacity: 0; transform: translateY(3px); }
+.duet[aria-checked="false"] .voice.o { opacity: .45; }
+.duet[aria-checked="false"] .rest { opacity: 1; }
+
+.steps { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { position: relative; padding-left: 24px; counter-increment: s; }
+.steps li + li { margin-top: 3px; }
+.steps li::before { content: counter(s); position: absolute; left: 2px; top: -1px; font: italic 400 16px/1.4 var(--serif); color: var(--voice-t); }
+
+.keys { display: flex; gap: 14px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--soft); font-size: 12px; }
+.keys li { display: flex; align-items: center; gap: 6px; }
+kbd { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--ink); border-radius: 3px;
+  font: italic 400 14px/1 var(--serif); color: var(--ink); box-shadow: 0 1.5px 0 var(--ink); }
+
+footer { display: flex; align-items: baseline; gap: 16px; margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--hair); font-size: 12px; }
+footer a { color: var(--soft); text-decoration: none; }
+footer a:hover { color: var(--ink); text-decoration: underline; }
+.ver { margin-left: auto; color: var(--soft); font: italic 400 13px/1 var(--serif); }
+
+:focus-visible { outline: 2px solid var(--voice-o); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

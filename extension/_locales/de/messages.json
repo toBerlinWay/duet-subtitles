@@ -8,13 +8,37 @@
   "popupOn": {
     "message": "Doppel-Untertitel anzeigen"
   },
-  "popupHow": {
-    "message": "Öffne ein YouTube-Video und schalte CC ein. Fahre über die Untertitel, um das Menü zu sehen."
-  },
-  "popupKeys": {
-    "message": "A zurück · S wiederholen · D weiter"
-  },
   "popupSource": {
     "message": "Quellcode"
+  },
+  "popupTagline": {
+    "message": "Zweisprachige YouTube-Untertitel, Satz für Satz"
+  },
+  "popupStep1": {
+    "message": "YouTube-Video öffnen"
+  },
+  "popupStep2": {
+    "message": "Untertitel (CC) einschalten"
+  },
+  "popupStep3": {
+    "message": "Auf Untertitel zeigen, um das Menü zu öffnen"
+  },
+  "popupPrev": {
+    "message": "Zurück"
+  },
+  "popupReplay": {
+    "message": "Wiederholen"
+  },
+  "popupNext": {
+    "message": "Weiter"
+  },
+  "popupPage": {
+    "message": "Projektseite"
+  },
+  "popupReload": {
+    "message": "Dieser Tab wurde vor der Installation von Duet geöffnet. Lade ihn neu, um zu starten."
+  },
+  "popupReloadBtn": {
+    "message": "Tab neu laden"
   }
 }

@@ -8,13 +8,37 @@
   "popupOn": {
     "message": "이중 자막 표시"
   },
-  "popupHow": {
-    "message": "YouTube 동영상을 열고 CC를 켜세요. 자막 위에 마우스를 올리면 메뉴가 나타납니다."
-  },
-  "popupKeys": {
-    "message": "A 이전 · S 다시 듣기 · D 다음"
-  },
   "popupSource": {
     "message": "소스 코드"
+  },
+  "popupTagline": {
+    "message": "한 문장씩 보는 YouTube 이중 자막"
+  },
+  "popupStep1": {
+    "message": "YouTube 동영상 열기"
+  },
+  "popupStep2": {
+    "message": "자막(CC) 켜기"
+  },
+  "popupStep3": {
+    "message": "자막에 마우스를 올려 메뉴 열기"
+  },
+  "popupPrev": {
+    "message": "이전"
+  },
+  "popupReplay": {
+    "message": "다시 재생"
+  },
+  "popupNext": {
+    "message": "다음"
+  },
+  "popupPage": {
+    "message": "프로젝트 페이지"
+  },
+  "popupReload": {
+    "message": "이 탭은 Duet을 설치하기 전에 열렸습니다. 시작하려면 새로고침하세요."
+  },
+  "popupReloadBtn": {
+    "message": "탭 새로고침"
   }
 }

@@ -7,19 +7,48 @@
 </head>
 <body>
   <header>
-    <img src="../icons/48.png" width="32" height="32" alt="">
-    <div>
-      <div class="name">Duet</div>
-      <div class="ver" id="ver"></div>
-    </div>
+    <h1>Duet</h1>
+    <p class="tagline" data-i18n="popupTagline"></p>
+    <img class="birds" src="birds.webp" width="132" height="84" alt="">
   </header>
-  <label class="row">
-    <span data-i18n="popupOn"></span>
-    <button class="switch" id="enabled" role="switch" aria-checked="true"></button>
-  </label>
-  <p data-i18n="popupHow"></p>
-  <p class="keys" data-i18n="popupKeys"></p>
-  <footer><a id="source" href="https://github.com/toBerlinWay/duet-subtitles" target="_blank" rel="noopener" data-i18n="popupSource"></a></footer>
+
+  <div class="reload" id="reload" hidden>
+    <p data-i18n="popupReload"></p>
+    <button id="reloadBtn" data-i18n="popupReloadBtn"></button>
+  </div>
+
+  <!-- the on/off switch, drawn as two voices on a staff: when off, the lower voice rests -->
+  <button class="duet" id="enabled" role="switch" aria-checked="true">
+    <svg class="score" viewBox="0 0 260 58" aria-hidden="true">
+      <path class="brace" d="M9 4 C2 4 6 22 1 29 C6 36 2 54 9 54" />
+      <line class="staff" x1="16" y1="18" x2="258" y2="18" />
+      <line class="staff" x1="16" y1="44" x2="258" y2="44" />
+      <line class="bar" x1="16" y1="18" x2="16" y2="44" />
+      <g class="voice o" id="vo"></g>
+      <g class="voice t" id="vt"></g>
+      <g class="rest" transform="translate(132 44) scale(1.4)"><path d="M-3 -10 L3 -4 L-2 1 L3 6 C-2 4 -3 8 1 11 C-6 8 -4 2 0 3 L-4 -2 Z" /></g>
+    </svg>
+    <span class="label" data-i18n="popupOn"></span>
+    <span class="knob" aria-hidden="true"></span>
+  </button>
+
+  <ol class="steps">
+    <li data-i18n="popupStep1"></li>
+    <li data-i18n="popupStep2"></li>
+    <li data-i18n="popupStep3"></li>
+  </ol>
+
+  <ul class="keys">
+    <li><kbd>A</kbd><span data-i18n="popupPrev"></span></li>
+    <li><kbd>S</kbd><span data-i18n="popupReplay"></span></li>
+    <li><kbd>D</kbd><span data-i18n="popupNext"></span></li>
+  </ul>
+
+  <footer>
+    <a href="https://toberlinway.github.io/duet-subtitles/" target="_blank" rel="noopener" data-i18n="popupPage"></a>
+    <a href="https://github.com/toBerlinWay/duet-subtitles" target="_blank" rel="noopener" data-i18n="popupSource"></a>
+    <span class="ver" id="ver"></span>
+  </footer>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -8,13 +8,37 @@
   "popupOn": {
     "message": "二言語字幕を表示"
   },
-  "popupHow": {
-    "message": "YouTube の動画を開いて CC をオンにします。字幕にマウスを乗せるとメニューが出ます。"
-  },
-  "popupKeys": {
-    "message": "A 前の文 · S もう一度 · D 次の文"
-  },
   "popupSource": {
     "message": "ソースコード"
+  },
+  "popupTagline": {
+    "message": "YouTube の二言語字幕を1文ずつ表示"
+  },
+  "popupStep1": {
+    "message": "YouTube 動画を開く"
+  },
+  "popupStep2": {
+    "message": "字幕（CC）をオンにする"
+  },
+  "popupStep3": {
+    "message": "字幕にカーソルを合わせてメニューを開く"
+  },
+  "popupPrev": {
+    "message": "前の文"
+  },
+  "popupReplay": {
+    "message": "もう一度"
+  },
+  "popupNext": {
+    "message": "次の文"
+  },
+  "popupPage": {
+    "message": "プロジェクトページ"
+  },
+  "popupReload": {
+    "message": "このタブは Duet のインストール前に開かれました。開始するには再読み込みしてください。"
+  },
+  "popupReloadBtn": {
+    "message": "タブを再読み込み"
   }
 }

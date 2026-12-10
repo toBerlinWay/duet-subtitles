@@ -8,13 +8,37 @@
   "popupOn": {
     "message": "Show dual subtitles"
   },
-  "popupHow": {
-    "message": "Open a YouTube video and turn on CC. Hover the subtitles for the menu."
-  },
-  "popupKeys": {
-    "message": "A previous · S replay · D next"
-  },
   "popupSource": {
     "message": "Source code"
+  },
+  "popupTagline": {
+    "message": "YouTube subtitles in two languages, lined up sentence by sentence"
+  },
+  "popupStep1": {
+    "message": "Open a YouTube video"
+  },
+  "popupStep2": {
+    "message": "Turn on CC"
+  },
+  "popupStep3": {
+    "message": "Point at the subtitles to open the menu"
+  },
+  "popupPrev": {
+    "message": "Previous"
+  },
+  "popupReplay": {
+    "message": "Replay"
+  },
+  "popupNext": {
+    "message": "Next"
+  },
+  "popupPage": {
+    "message": "Project page"
+  },
+  "popupReload": {
+    "message": "This tab was opened before Duet was installed. Reload it to start."
+  },
+  "popupReloadBtn": {
+    "message": "Reload tab"
   }
 }

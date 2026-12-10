@@ -8,13 +8,37 @@
   "popupOn": {
     "message": "Mostrar subtítulos dobles"
   },
-  "popupHow": {
-    "message": "Abre un vídeo de YouTube y activa CC. Pasa el ratón por los subtítulos para ver el menú."
-  },
-  "popupKeys": {
-    "message": "A anterior · S repetir · D siguiente"
-  },
   "popupSource": {
     "message": "Código fuente"
+  },
+  "popupTagline": {
+    "message": "Subtítulos dobles para YouTube, frase a frase"
+  },
+  "popupStep1": {
+    "message": "Abre un video de YouTube"
+  },
+  "popupStep2": {
+    "message": "Activa los subtítulos (CC)"
+  },
+  "popupStep3": {
+    "message": "Apunta a los subtítulos para abrir el menú"
+  },
+  "popupPrev": {
+    "message": "Anterior"
+  },
+  "popupReplay": {
+    "message": "Repetir"
+  },
+  "popupNext": {
+    "message": "Siguiente"
+  },
+  "popupPage": {
+    "message": "Página del proyecto"
+  },
+  "popupReload": {
+    "message": "Esta pestaña se abrió antes de instalar Duet. Recárgala para empezar."
+  },
+  "popupReloadBtn": {
+    "message": "Recargar pestaña"
   }
 }

@@ -16,5 +16,7 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'sync' && changes[KEY]) send(changes[KEY].newValue);
   });
+  // The popup asks whether Duet is running in this tab (a tab opened before installing it needs a reload).
+  chrome.runtime.onMessage.addListener((msg, sender, reply) => { if (msg && msg.duet === 'ping') reply(true); });
   load();
 })();

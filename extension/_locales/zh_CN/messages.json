@@ -8,13 +8,37 @@
   "popupOn": {
     "message": "显示双语字幕"
   },
-  "popupHow": {
-    "message": "打开 YouTube 影片，再打开 CC。鼠标移到字幕上就会出现菜单。"
-  },
-  "popupKeys": {
-    "message": "A 上一句 · S 重播 · D 下一句"
-  },
   "popupSource": {
     "message": "源代码"
+  },
+  "popupTagline": {
+    "message": "YouTube 双语字幕，逐句对齐"
+  },
+  "popupStep1": {
+    "message": "打开 YouTube 视频"
+  },
+  "popupStep2": {
+    "message": "打开 CC 字幕"
+  },
+  "popupStep3": {
+    "message": "鼠标移到字幕上打开菜单"
+  },
+  "popupPrev": {
+    "message": "上一句"
+  },
+  "popupReplay": {
+    "message": "重播"
+  },
+  "popupNext": {
+    "message": "下一句"
+  },
+  "popupPage": {
+    "message": "项目主页"
+  },
+  "popupReload": {
+    "message": "此标签页在安装 Duet 前已打开，请刷新后开始使用。"
+  },
+  "popupReloadBtn": {
+    "message": "刷新标签页"
   }
 }
