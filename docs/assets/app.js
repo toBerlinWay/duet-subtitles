@@ -6,7 +6,7 @@
   const DEMO = window.DUET_DEMO;
   const SCORE = window.DUET_SCORE;
   // Chrome Web Store listing: fill in once it is live. Until then the install buttons point to GitHub.
-  const STORE_URL = '';
+  const STORE_URL = 'https://chromewebstore.google.com/detail/duet-sentence-aligned-dua/mdobpjnhipalmgegmcgbphfedmbmdejf';
   const REPO = 'https://github.com/toBerlinWay/duet-subtitles';
 
   const LANGS = [

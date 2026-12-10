@@ -51,10 +51,10 @@ Duet 把字幕重新切成完整的句子，翻译对着同一句话。它不靠
 
 ## 安装
 
-1. **Chrome 应用商店**：即将上架。
-   上架之前，先[下载这个仓库](https://github.com/toBerlinWay/duet-subtitles/archive/refs/heads/main.zip)并解压。
-2. 打开 `chrome://extensions`，打开右上角的「开发者模式」，点「加载已解压的扩展程序」，选 `extension` 文件夹。
-3. 打开一个 YouTube 视频，打开 **CC** 字幕。鼠标移到字幕上就会出现菜单。
+1. 从 **[Chrome 应用商店](https://chromewebstore.google.com/detail/duet-sentence-aligned-dua/mdobpjnhipalmgegmcgbphfedmbmdejf)** 添加 Duet。
+2. 打开一个 YouTube 视频，打开 **CC** 字幕。鼠标移到字幕上就会出现菜单。
+
+想直接运行仓库里的代码：[下载这个仓库](https://github.com/toBerlinWay/duet-subtitles/archive/refs/heads/main.zip)并解压，打开 `chrome://extensions`，打开右上角的「开发者模式」，点「加载已解压的扩展程序」，选 `extension` 文件夹。
 
 ## 隐私
 

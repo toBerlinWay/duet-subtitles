@@ -57,10 +57,12 @@ Français, Español and Português. Duet picks the one your Chrome uses.
 
 ## Install
 
-1. **From the Chrome Web Store**: coming soon.
-   Until then, [download this repository](https://github.com/toBerlinWay/duet-subtitles/archive/refs/heads/main.zip) and unzip it.
-2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the `extension` folder.
-3. Open a YouTube video and turn on **CC**. Point at the subtitles to open the menu.
+1. Add Duet from the **[Chrome Web Store](https://chromewebstore.google.com/detail/duet-sentence-aligned-dua/mdobpjnhipalmgegmcgbphfedmbmdejf)**.
+2. Open a YouTube video and turn on **CC**. Point at the subtitles to open the menu.
+
+To run the code in this repository instead, [download it](https://github.com/toBerlinWay/duet-subtitles/archive/refs/heads/main.zip)
+and unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the
+`extension` folder.
 
 ## Privacy
 
