@@ -114,5 +114,5 @@ select.font { max-width: 140px; height: 24px; border-radius: 5px; border: 1px so
 `;
 
   // Hides YouTube's own captions while ours are showing.
-  NS.pageCss = `#movie_player.dual-subs-on .ytp-caption-window-container { display: none !important; }`;
+  NS.pageCss = `#movie_player.dual-subs-on .ytp-caption-window-container, #movie_player.dual-subs-on .caption-window { display: none !important; }`;
 })();

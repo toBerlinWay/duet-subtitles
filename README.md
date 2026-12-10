@@ -66,9 +66,10 @@ and unzip it, open `chrome://extensions`, turn on **Developer mode**, click **Lo
 
 ## Privacy
 
-No account, no server of its own, no analytics. Captions and translations come from YouTube. Your settings are
-kept in Chrome, and translations you have loaded are remembered in your browser for 7 days so YouTube is not
-asked twice. Details: [privacy policy](https://toberlinway.github.io/duet-subtitles/privacy.html).
+No account, no server of its own, no analytics. Captions and translations come from YouTube. When YouTube
+refuses to translate (it limits how often one internet address may ask), Duet sends that video's caption text to
+Google Translate instead, and nothing else; you can turn this backup off in the menu. Your settings are kept in
+Chrome, and translations you have loaded are remembered in your browser for 7 days so they are not asked for twice. Details: [privacy policy](https://toberlinway.github.io/duet-subtitles/privacy.html).
 
 <details>
 <summary><b>How the sentence alignment works</b></summary>

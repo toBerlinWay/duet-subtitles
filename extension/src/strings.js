@@ -17,7 +17,8 @@
       noLanguages: 'This video has no translations', original: 'Original', translated: 'Translation',
       font: 'Font', size: 'Size', color: 'Colour', background: 'Background', outline: 'Outline', gap: 'Line gap', reset: 'Reset',
       defaultFont: 'Default', prev: 'Previous', replay: 'Replay', next: 'Next',
-      limited: 'YouTube is not giving translations right now. Try again in a while.',
+      limited: 'YouTube is not giving translations right now. Duet will try again shortly.',
+      backup: 'Backup translation', backupHint: 'When YouTube won\'t translate, use Google Translate. The subtitle text is sent to Google.', viaGoogle: 'Translated by Google',
       failed: 'Could not load the translation.',
     },
     'zh-Hans': {
@@ -29,7 +30,8 @@
       noLanguages: '这个影片没有翻译', original: '原文', translated: '翻译',
       font: '字体', size: '大小', color: '颜色', background: '背景', outline: '描边', gap: '行距', reset: '重置',
       defaultFont: '默认', prev: '上一句', replay: '重播这一句', next: '下一句',
-      limited: 'YouTube 暂时不给翻译，过一阵子再试。',
+      limited: 'YouTube 暂时未提供翻译。Duet 稍后会重试。',
+      backup: '备用翻译', backupHint: 'YouTube 无法翻译时使用 Google 翻译。字幕文本会发送给 Google。', viaGoogle: '由 Google 翻译',
       failed: '翻译加载失败。',
     },
     'zh-Hant': {
@@ -41,7 +43,8 @@
       noLanguages: '這部影片沒有翻譯', original: '原文', translated: '翻譯',
       font: '字體', size: '大小', color: '顏色', background: '背景', outline: '描邊', gap: '行距', reset: '重設',
       defaultFont: '預設', prev: '上一句', replay: '重播這一句', next: '下一句',
-      limited: 'YouTube 暫時不給翻譯，過一陣子再試。',
+      limited: 'YouTube 目前未提供翻譯。Duet 稍後會重試。',
+      backup: '備用翻譯', backupHint: 'YouTube 無法翻譯時，改用 Google 翻譯。字幕文字會傳送至 Google。', viaGoogle: '由 Google 翻譯',
       failed: '翻譯載入失敗。',
     },
     ja: {
@@ -53,7 +56,8 @@
       noLanguages: 'この動画には翻訳がありません', original: '原文', translated: '翻訳',
       font: 'フォント', size: 'サイズ', color: '文字色', background: '背景', outline: '縁取り', gap: '行間', reset: 'リセット',
       defaultFont: '標準', prev: '前の文', replay: 'もう一度', next: '次の文',
-      limited: 'YouTube が今は翻訳を返していません。しばらくしてからお試しください。',
+      limited: '現在 YouTube から翻訳を取得できません。Duet がまもなく再試行します。',
+      backup: '予備の翻訳', backupHint: 'YouTube で翻訳できないときは Google 翻訳を使います。字幕テキストは Google に送信されます。', viaGoogle: 'Google による翻訳',
       failed: '翻訳を読み込めませんでした。',
     },
     ko: {
@@ -65,7 +69,8 @@
       noLanguages: '이 동영상에는 번역이 없습니다', original: '원문', translated: '번역',
       font: '글꼴', size: '크기', color: '글자색', background: '배경', outline: '테두리', gap: '줄 간격', reset: '초기화',
       defaultFont: '기본', prev: '이전 문장', replay: '다시 듣기', next: '다음 문장',
-      limited: 'YouTube가 지금은 번역을 제공하지 않습니다. 잠시 후 다시 시도하세요.',
+      limited: '지금 YouTube에서 번역을 제공하지 않습니다. Duet이 잠시 후 다시 시도합니다.',
+      backup: '대체 번역', backupHint: 'YouTube에서 번역되지 않을 때 Google 번역을 사용합니다. 자막 텍스트가 Google로 전송됩니다.', viaGoogle: 'Google에서 번역함',
       failed: '번역을 불러오지 못했습니다.',
     },
     de: {
@@ -77,7 +82,8 @@
       noLanguages: 'Für dieses Video gibt es keine Übersetzungen', original: 'Original', translated: 'Übersetzung',
       font: 'Schrift', size: 'Größe', color: 'Farbe', background: 'Hintergrund', outline: 'Kontur', gap: 'Zeilenabstand', reset: 'Zurücksetzen',
       defaultFont: 'Standard', prev: 'Vorheriger Satz', replay: 'Wiederholen', next: 'Nächster Satz',
-      limited: 'YouTube liefert gerade keine Übersetzungen. Bitte später erneut versuchen.',
+      limited: 'YouTube liefert derzeit keine Übersetzungen. Duet versucht es gleich erneut.',
+      backup: 'Ersatzübersetzung', backupHint: 'Wenn YouTube nicht übersetzt, wird Google Übersetzer verwendet. Der Untertiteltext wird an Google gesendet.', viaGoogle: 'Übersetzt von Google',
       failed: 'Die Übersetzung konnte nicht geladen werden.',
     },
     fr: {
@@ -89,7 +95,8 @@
       noLanguages: 'Aucune traduction pour cette vidéo', original: 'Original', translated: 'Traduction',
       font: 'Police', size: 'Taille', color: 'Couleur', background: 'Fond', outline: 'Contour', gap: 'Interligne', reset: 'Réinitialiser',
       defaultFont: 'Par défaut', prev: 'Phrase précédente', replay: 'Réécouter', next: 'Phrase suivante',
-      limited: 'YouTube ne fournit pas de traductions pour le moment. Réessayez un peu plus tard.',
+      limited: 'YouTube ne fournit pas de traductions pour le moment. Duet va bientôt réessayer.',
+      backup: 'Traduction de secours', backupHint: 'Utilise Google Traduction si YouTube ne traduit pas. Le texte des sous-titres est envoyé à Google.', viaGoogle: 'Traduit par Google',
       failed: 'Impossible de charger la traduction.',
     },
     es: {
@@ -101,7 +108,8 @@
       noLanguages: 'Este vídeo no tiene traducciones', original: 'Original', translated: 'Traducción',
       font: 'Fuente', size: 'Tamaño', color: 'Color', background: 'Fondo', outline: 'Contorno', gap: 'Interlineado', reset: 'Restablecer',
       defaultFont: 'Predeterminada', prev: 'Frase anterior', replay: 'Repetir', next: 'Frase siguiente',
-      limited: 'YouTube no está dando traducciones ahora mismo. Vuelve a intentarlo dentro de un rato.',
+      limited: 'YouTube no ofrece traducciones en este momento. Duet volverá a intentarlo pronto.',
+      backup: 'Traducción de respaldo', backupHint: 'Usa el Traductor de Google cuando YouTube no traduce. El texto de los subtítulos se envía a Google.', viaGoogle: 'Traducido por Google',
       failed: 'No se pudo cargar la traducción.',
     },
     pt: {
@@ -113,7 +121,8 @@
       noLanguages: 'Este vídeo não tem traduções', original: 'Original', translated: 'Tradução',
       font: 'Fonte', size: 'Tamanho', color: 'Cor', background: 'Fundo', outline: 'Contorno', gap: 'Espaçamento', reset: 'Redefinir',
       defaultFont: 'Padrão', prev: 'Frase anterior', replay: 'Repetir', next: 'Próxima frase',
-      limited: 'O YouTube não está liberando traduções agora. Tente de novo daqui a pouco.',
+      limited: 'O YouTube não está fornecendo traduções no momento. O Duet tentará novamente em breve.',
+      backup: 'Tradução alternativa', backupHint: 'Usa o Google Tradutor quando o YouTube não traduzir. O texto das legendas é enviado para o Google.', viaGoogle: 'Traduzido pelo Google',
       failed: 'Não foi possível carregar a tradução.',
     },
   };

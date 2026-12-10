@@ -58,7 +58,7 @@ Duet 把字幕重新切成完整的句子，翻译对着同一句话。它不靠
 
 ## 隐私
 
-不用注册，没有自己的服务器，也没有任何统计。字幕和翻译都来自 YouTube。设置保存在 Chrome 里；看过的翻译在你的浏览器里保留 7 天，同一个视频不用再向 YouTube 要一次。详见[隐私政策](https://toberlinway.github.io/duet-subtitles/privacy.html)。
+不用注册，没有自己的服务器，也没有任何统计。字幕和翻译来自 YouTube。YouTube 拒绝翻译时（它会限制同一个网络地址的请求次数），Duet 会改把这个视频的字幕文字发给 Google 翻译，别的什么都不发；这个备用翻译可以在菜单里关掉。设置保存在 Chrome 里；看过的翻译在你的浏览器里保留 7 天，同一个视频不用再要一次。详见[隐私政策](https://toberlinway.github.io/duet-subtitles/privacy.html)。
 
 <details>
 <summary><b>逐句对齐是怎么做的</b></summary>

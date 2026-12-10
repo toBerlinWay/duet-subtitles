@@ -9,7 +9,7 @@
   'use strict';
   const NS = globalThis.__dualSubs;
   if (!NS || NS.page || typeof document === 'undefined') return;
-  const { split, cache, i18n } = NS;
+  const { split, cache, i18n, fallback } = NS;
   const t = i18n.t;
   const page = (NS.page = {});
 
@@ -79,7 +79,7 @@
     return browserLang.split('-')[0].toLowerCase();
   };
   const LINE = { font: '', size: 20, color: '#ffffff', bg: 'rgba(8,8,8,.75)', outline: false };
-  const DEFAULTS = { enabled: true, target: defaultTarget(), mode: 'both', smart: true, orig: { ...LINE }, trans: { ...LINE }, gap: 4, pos: { x: 50, y: 8 }, rev: 0 };
+  const DEFAULTS = { enabled: true, target: defaultTarget(), mode: 'both', smart: true, backup: true, orig: { ...LINE }, trans: { ...LINE }, gap: 4, pos: { x: 50, y: 8 }, rev: 0 };
   const COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/i;
   const okLine = (src, def) => ({
     font: typeof (src && src.font) === 'string' ? src.font : def.font,
@@ -95,6 +95,7 @@
       target: typeof s.target === 'string' && s.target ? s.target : DEFAULTS.target,
       mode: ['both', 'trans', 'orig'].includes(s.mode) ? s.mode : DEFAULTS.mode,
       smart: typeof s.smart === 'boolean' ? s.smart : DEFAULTS.smart,
+      backup: typeof s.backup === 'boolean' ? s.backup : DEFAULTS.backup,
       orig: okLine(s.orig, LINE),
       trans: okLine(s.trans, LINE),
       gap: clamp(Number.isFinite(Number(s.gap)) ? Number(s.gap) : DEFAULTS.gap, 0, 30),
@@ -110,11 +111,11 @@
   const save = debounce(saveNow, 400);
   // change(): update settings, save, and redo what depends on them
   const change = (fn, opts = {}) => {
-    const before = JSON.stringify([settings.target, settings.mode, settings.smart, settings.orig, settings.trans]);
+    const before = JSON.stringify([settings.target, settings.mode, settings.smart, settings.backup, settings.orig, settings.trans]);
     fn(settings);
     settings = okSettings(settings);
     save();
-    const after = JSON.stringify([settings.target, settings.mode, settings.smart, settings.orig, settings.trans]);
+    const after = JSON.stringify([settings.target, settings.mode, settings.smart, settings.backup, settings.orig, settings.trans]);
     if (before !== after || opts.force) onSettings();
     else redraw(true);
   };
@@ -223,6 +224,15 @@
   const sameLang = (a, b) => baseLang(a) === baseLang(b);
 
   const player = () => document.getElementById('movie_player');
+  // CC on? Ask the player (the current track is {} when captions are off); the button is only a fallback,
+  // because YouTube restyles its controls from time to time.
+  const ccIsOn = (p) => {
+    try {
+      const tr = p.getOption && p.getOption('captions', 'track');
+      if (tr && typeof tr === 'object') return !!tr.languageCode;
+    } catch (e) { /* captions module not loaded yet */ }
+    return !!p.querySelector('.ytp-subtitles-button[aria-pressed="true"]');
+  };
   const translationLanguages = () => {
     const p = player();
     try {
@@ -262,10 +272,25 @@
       if (state.track !== track) return;
       state.transError = err && err.status === 429 ? 'limited' : 'failed';
       redraw(true);
+      if (settings.backup) { loadBackup(track, target); return; }
       // YouTube refuses translations per IP for a while (429). Ask again later, a few times, while this video is open.
       const wait = RETRY_MS[track.retries = (track.retries || 0) + 1];
       if (state.transError === 'limited' && wait) setTimeout(() => { if (state.track === track && !state.trans) loadTranslation(); }, wait);
     });
+  };
+  // YouTube would not translate: translate the original with Google instead (see fallback.js).
+  const loadBackup = (track, target) => {
+    if (!fallback || track.backupFor === target) return;
+    track.backupFor = target;
+    const u = new URL(track.url);
+    u.searchParams.set('tlang', target);
+    cache.remember(cache.keyOf(u.href) + '|google', () => fallback.translation(track.json, track.lang, target)).then((json) => {
+      if (state.track !== track || resolvedTarget() !== target || (state.trans && state.trans.lang === target)) return;
+      state.trans = { json, lang: target, via: 'google' };
+      state.transError = '';
+      rebuild();
+      if (openPanel === 'trans') renderPanel();
+    }).catch(() => { track.backupFor = null; });
   };
   const RETRY_MS = [0, 20000, 60000, 180000, 600000];
 
@@ -454,7 +479,7 @@
     if (!p) return;
     if (!host || !host.isConnected || host.parentElement !== p) { if (host) host.remove(); build(p); }
     ensurePageStyle();
-    const ccOn = !!p.querySelector('.ytp-subtitles-button[aria-pressed="true"]');
+    const ccOn = ccIsOn(p);
     const onWatch = location.pathname.startsWith('/watch');
     const track = state.track;
     const live = settings.enabled && onWatch && ccOn && track && track.vid === watchId();
@@ -670,6 +695,8 @@
         h('div', { class: 'seg' }, mode('both', t('modeBoth')), mode('trans', t('modeTrans')), mode('orig', t('modeOrig'))),
         h('div', { class: 'row', style: 'margin-top:8px', title: t('smartHint') }, h('span', { class: 'label' }, t('smart')), toggle(settings.smart, () => change((s) => { s.smart = !s.smart; }))),
         h('p', { class: 'hint' }, t('smartHint')),
+        h('div', { class: 'row', style: 'margin-top:8px', title: t('backupHint') }, h('span', { class: 'label' }, t('backup')), toggle(settings.backup, () => change((s) => { s.backup = !s.backup; }))),
+        h('p', { class: 'hint' }, state.trans && state.trans.via === 'google' ? t('viaGoogle') : t('backupHint')),
         h('div', { class: 'sep' }),
         h('button', { class: 'btn', 'data-action': 'export', onclick: () => exportSrt() }, icon('download', 15), t('exportSrt')),
         h('div', { class: 'keys' }, t('keys'))))];
@@ -810,6 +837,7 @@
   function onSettings() {
     if (state.track) {
       if (state.trans && state.trans.lang !== resolvedTarget()) state.trans = null;
+      if (state.trans && state.trans.via === 'google' && !settings.backup) { state.trans = null; state.track.backupFor = null; }
       loadTranslation();
       rebuild();
     }
@@ -828,7 +856,7 @@
   const nudge = () => {
     const p = player();
     if (!p || !location.pathname.startsWith('/watch') || !settings.enabled) return;
-    const ccOn = !!p.querySelector('.ytp-subtitles-button[aria-pressed="true"]');
+    const ccOn = ccIsOn(p);
     const vid = watchId();
     if (ccOn && (!state.track || state.track.vid !== vid) && reloadAsked !== vid && typeof p.setOption === 'function' && typeof p.getCurrentTime === 'function' && p.getCurrentTime() > 3) {
       reloadAsked = vid;

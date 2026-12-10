@@ -93,5 +93,24 @@
     return inflight.get(key);
   };
 
-  NS.cache = { translation, stats, keyOf, _setStore: (s) => { store = s; } };
+  // Same memory + 7-day store for a translation made some other way (the Google backup): make() runs once per key.
+  const remember = (key, make) => {
+    if (memory.has(key)) { stats.memory++; return Promise.resolve(memory.get(key)); }
+    if (!inflight.has(key)) {
+      const job = (async () => {
+        const stored = await read(key);
+        if (stored) { stats.stored++; memory.set(key, stored); return stored; }
+        const json = await make();
+        memory.set(key, json);
+        if (memory.size > MAX_ITEMS) memory.delete(memory.keys().next().value);
+        write(key, json);
+        return json;
+      })();
+      inflight.set(key, job);
+      job.then(() => inflight.delete(key), () => inflight.delete(key));
+    }
+    return inflight.get(key);
+  };
+
+  NS.cache = { translation, remember, stats, keyOf, _setStore: (s) => { store = s; } };
 })();
