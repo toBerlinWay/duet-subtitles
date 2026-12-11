@@ -14,7 +14,7 @@
  */
 :host { all: initial; }
 .layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 50;
-  --paper: #f1f0f7; --ink: #1f2831; --soft: #56616c; --faint: #8b939c; --hair: rgba(31,40,49,.17); --wash: rgba(31,40,49,.065);
+  --paper: #f1f0f7; --ink: #1f2831; --soft: #3a444f; --faint: #5b6570; --hair: rgba(31,40,49,.24); --wash: rgba(31,40,49,.065);
   --o: #16656a; --t: #ad4230; --lit: #f9c87b;
   --serif: "Duet Serif", "Old Standard TT", "Times New Roman", serif;
   --sans: Roboto, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans", "Malgun Gothic", Arial, sans-serif;
@@ -24,9 +24,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 svg { display: block; }
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--o); outline-offset: 2px; }
-/* frosted paper: the video still shows through, blurred enough that the ink stays readable */
-.bar, .panel, .flash { background: rgba(241,240,247,.7); -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15); }
-.panel { background: rgba(241,240,247,.74); }
+/* frosted glass: the video shows through, blurred and brightened enough that the ink stays readable */
+.bar, .panel, .flash { background: linear-gradient(160deg, rgba(255,255,255,.62), rgba(238,237,247,.5));
+  -webkit-backdrop-filter: blur(24px) saturate(1.7) brightness(1.18); backdrop-filter: blur(24px) saturate(1.7) brightness(1.18); }
 
 /* ---------- subtitles ---------- */
 .box { position: absolute; pointer-events: auto; display: flex; flex-direction: column; align-items: center; }
@@ -41,15 +41,15 @@ svg { display: block; }
 
 /* ---------- the toolbar: a small paper tab on the subtitles' top left ---------- */
 .bar { position: absolute; left: -2px; bottom: calc(100% + 7px); display: flex; align-items: center; gap: 1px; padding: 2px 3px;
-  border-radius: 999px; box-shadow: 0 0 0 1px rgba(31,40,49,.28), 0 6px 18px -4px rgba(0,0,0,.5);
+  border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 1px rgba(31,40,49,.16), 0 6px 18px -4px rgba(0,0,0,.45);
   opacity: 0; transform: translateY(3px); transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
 .bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 8px; }   /* keeps the hover alive across the gap */
 .box:hover .bar, .box.open .bar { opacity: 1; transform: none; pointer-events: auto; }
 .tb { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 24px;
-  border-radius: 999px; color: var(--soft); transition: background .12s ease, color .12s ease; }
+  border-radius: 999px; color: var(--ink); transition: background .12s ease, color .12s ease; }
 .tb:hover { color: var(--ink); background: var(--wash); }
 .tb.on { color: var(--paper); background: var(--ink); }
-.handle { width: 20px; cursor: grab; color: var(--faint); }
+.handle { width: 20px; cursor: grab; color: var(--soft); }
 .handle:active { cursor: grabbing; }
 .bar .rule { width: 1px; height: 14px; margin: 0 3px; background: var(--hair); }
 .nav { display: contents; }
@@ -62,7 +62,7 @@ svg { display: block; }
 /* ---------- panels: sheets of score paper ---------- */
 .panel { position: absolute; pointer-events: auto; box-sizing: border-box; width: 256px; max-height: calc(100% - 16px); overflow: auto;
   padding: 14px 16px 14px; border-radius: 6px; color: var(--ink); color-scheme: light;
-  box-shadow: 0 0 0 1px rgba(31,40,49,.3), 0 22px 44px -12px rgba(0,0,0,.6), 0 3px 8px rgba(0,0,0,.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 0 1px rgba(255,255,255,.4), 0 0 0 1px rgba(31,40,49,.16), 0 22px 44px -12px rgba(0,0,0,.55), 0 3px 8px rgba(0,0,0,.2);
   scrollbar-width: thin; scrollbar-color: rgba(31,40,49,.3) transparent; }
 .panel.wide { width: min(468px, calc(100% - 16px)); }
 .ttl { margin: 0 0 6px; font: italic 400 18px/1.15 var(--serif); letter-spacing: .005em; color: var(--ink); }
@@ -178,7 +178,7 @@ select.font:hover, select.font:focus { border-bottom-color: var(--ink); }
 .guide.h { left: 0; right: 0; height: 1px; }
 .flash { position: absolute; left: 50%; top: 8%; transform: translate(-50%, 4px); display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px;
   border-radius: 999px; color: var(--ink); font: italic 400 17px/1 var(--serif); white-space: nowrap;
-  box-shadow: 0 0 0 1px rgba(31,40,49,.28), 0 8px 22px -6px rgba(0,0,0,.55); opacity: 0; transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 1px rgba(31,40,49,.16), 0 8px 22px -6px rgba(0,0,0,.5); opacity: 0; transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
 .flash.show { opacity: 1; transform: translate(-50%, 0); }
 .flash .cap { min-width: 24px; height: 24px; font-size: 12.5px; font-style: normal; }
 
