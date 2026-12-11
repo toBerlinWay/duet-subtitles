@@ -55,7 +55,9 @@ const fx = fxFile ? JSON.parse(fs.readFileSync(path.join(dir, fxFile), 'utf8')) 
         const sleep = ms => new Promise(r => setTimeout(r, ms));
         const p = document.querySelector('#movie_player'); p.seekTo(${t}, true); p.playVideo();
         const v = p.querySelector('video');
-        for (let i = 0; i < 60; i++) { await sleep(250); if (p.getPlayerState() === 1 && v.currentTime > ${t + 0.2}) break; }
+        for (let i = 0; i < 60; i++) { await sleep(250); if (p.getPlayerState() === 1 && v.readyState >= 3 && v.currentTime > ${t + 0.5}) break; }
+        // make sure a picture has actually been drawn (the first shot after loading could come out black)
+        for (let k = 0; k < 3; k++) await Promise.race([sleep(400), new Promise((r) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(() => r()) : setTimeout(r, 200)))]);   // never wait forever
         await sleep(300); p.pauseVideo(); await sleep(900);
         p.classList.add('ytp-autohide');
         window.__dualSubs.page.redraw(true);
