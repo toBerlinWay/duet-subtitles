@@ -1,5 +1,6 @@
 // Screenshot every part of the UI in the test Chrome, to check how it looks.
 // Usage: node shots.js <output folder> [videoId] [seconds] [ui language, e.g. zh-TW] [translation language]
+// Set SHOT_SCALE=2 for double-resolution shots.
 // Saves: ui-subs.png, ui-nav.png, ui-trans.png, ui-style.png, ui-help.png, ui-flash.png (player area only).
 'use strict';
 const fs = require('fs');
@@ -17,7 +18,7 @@ const fx = fxFile ? JSON.parse(fs.readFileSync(path.join(fixtureDir, fxFile), 'u
   const killer = setTimeout(async () => { console.log('timeout'); try { await b.close(); } catch (e) { /* ignore */ } process.exit(3); }, 200000);
   try {
     const page = await b.newPage('about:blank');
-    await page.send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 900, deviceScaleFactor: 1, mobile: false });
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 900, deviceScaleFactor: Number(process.env.SHOT_SCALE) || 1, mobile: false });   // SHOT_SCALE=2 for sharp close-ups
     page.on((m) => {
       if (m.method !== 'Fetch.requestPaused') return;
       if (fx && fx.trans && m.params.request.url.includes('tlang=')) {

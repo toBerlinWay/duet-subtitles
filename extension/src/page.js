@@ -647,48 +647,69 @@
     ui.panel.style.top = Math.round(top) + 'px';
   };
 
-  const sw = (value, current, onpick, clear) => h('button', {
-    class: 'sw' + (clear ? ' clear' : '') + (value === current ? ' on' : ''), style: clear ? '' : 'background:' + value, 'aria-label': value,
+  // ---- controls: one family, white glass parts on the frosted panel ----
+  const sw = (value, current, onpick) => h('button', {
+    class: 'sw' + (value === current ? ' on' : ''), style: '--c:' + value, 'aria-label': value, 'aria-pressed': value === current ? 'true' : 'false',
     onclick: () => onpick(value),
   });
-  const stepper = (value, onstep) => h('span', { class: 'stepper' },
-    h('button', { 'aria-label': '-', onclick: () => onstep(-1) }, '−'), h('span', null, String(value)), h('button', { 'aria-label': '+', onclick: () => onstep(1) }, '+'));
-  const toggle = (on, onflip) => h('button', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false', onclick: onflip });
+  // a subtitle background shown as what it is: a tiny caption on a tiny dark frame
+  const bgChip = (value, current, onpick) => h('button', {
+    class: 'bgc' + (value === current ? ' on' : ''), 'aria-label': value === 'transparent' ? 'none' : value, 'aria-pressed': value === current ? 'true' : 'false',
+    onclick: () => onpick(value),
+  }, h('span', { style: 'background:' + value }, 'Aa'));
+  const stepper = (value, onstep, unit) => h('span', { class: 'stepper' },
+    h('button', { 'aria-label': '-', onclick: () => onstep(-1) }, '−'), h('output', null, String(value), unit ? h('small', null, unit) : null), h('button', { 'aria-label': '+', onclick: () => onstep(1) }, '+'));
+  const toggle = (on, onflip, label) => h('button', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': label || null, onclick: onflip });
+  const row = (label, control) => h('div', { class: 'row' }, h('span', { class: 'label' }, label), control);
+  // a switch with its explanation underneath
+  const option = (label, hint, on, onflip, hintClass) => h('div', { class: 'opt' },
+    h('div', { class: 'row' }, h('span', { class: 'label' }, label), toggle(on, onflip, label)), h('p', { class: 'hint' + (hintClass ? ' ' + hintClass : '') }, hint));
 
   const TEXT_COLORS = ['#ffffff', '#f8c048', '#ffe9a8', '#7fd6d3', '#a6e3a1', '#d6a8d6', '#ff9a8b', '#cfcfcf'];
   const BG_COLORS = ['transparent', 'rgba(8,8,8,.4)', 'rgba(8,8,8,.6)', 'rgba(8,8,8,.75)', 'rgba(8,8,8,.92)', 'rgba(16,32,40,.85)'];
 
-  // A strip of dark "video" with a sample of the line in its current style.
-  const specimen = (line) => {
+  // Both lines on a dark "video" frame, as they look now; the line being edited is the bright one.
+  const specimen = () => {
     const W = (player() || {}).clientWidth || 0;
-    const live = ((styleTab === 'orig' ? ui.o : ui.t) || {}).textContent || '';
-    const sample = h('span', null, live.length > 34 ? live.slice(0, 32).trimEnd() + '…' : live || (styleTab === 'orig' ? 'Aa Bb Cc' : t('translated')));
-    applyLineStyle(sample, line, W);
-    sample.style.fontSize = Math.min(fontFor(line, W).px, 24) + 'px';
-    return h('div', { class: 'specimen', 'aria-hidden': 'true' }, sample);
+    const cut = (s) => (s.length > 30 ? s.slice(0, 28).trimEnd() + '…' : s);
+    const make = (v) => {
+      const line = settings[v];
+      const live = ((v === 'orig' ? ui.o : ui.t) || {}).textContent || '';
+      const el = h('span', { class: v === styleTab ? '' : 'dim' }, cut(live || (v === 'orig' ? 'The original line' : t('translated'))));
+      applyLineStyle(el, line, W);
+      el.style.fontSize = Math.min(fontFor(line, W).px, 17) + 'px';
+      return el;
+    };
+    const o = make('orig');
+    const tr = make('trans');
+    tr.style.marginTop = Math.min(settings.gap, 12) + 'px';
+    return h('div', { class: 'specimen', 'aria-hidden': 'true' }, o, tr);
   };
 
   const stylePanel = () => {
     const line = settings[styleTab];
     const set = (fn) => change((s) => fn(s[styleTab]));
-    const voice = (v, label) => h('button', { class: styleTab === v ? 'on' : '', 'data-voice': v, 'aria-pressed': styleTab === v ? 'true' : 'false', onclick: () => { styleTab = v; renderPanel(); } }, label);
+    const voice = (v, label) => h('button', { class: styleTab === v ? 'on' : '', 'data-voice': v, 'aria-pressed': styleTab === v ? 'true' : 'false', onclick: () => { styleTab = v; renderPanel(); } }, h('i', { class: 'dot' }), label);
+    const pick = (label, control) => h('div', { class: 'pick' }, h('span', { class: 'label' }, label), control);
     return [
-      h('div', { class: 'voices' }, voice('orig', t('original')), voice('trans', t('translated'))),
-      specimen(line),
-      h('div', { class: 'row' }, h('span', { class: 'label' }, t('font')),
-        h('select', { class: 'font', 'aria-label': t('font'), onchange: (e) => set((l) => { l.font = e.target.value; }) },
-          FONTS.map((f) => h('option', { value: f.id, selected: f.id === line.font }, typeof f.label === 'function' ? f.label() : f.label)))),
-      h('div', { class: 'row' }, h('span', { class: 'label' }, t('size')), stepper(line.size, (d) => set((l) => { l.size = clamp(l.size + d * 2, 10, 60); }))),
-      h('div', { class: 'row' }, h('span', { class: 'label' }, t('color')), h('div', { class: 'swatches' }, TEXT_COLORS.map((c) => sw(c, line.color, (v) => set((l) => { l.color = v; }))))),
-      h('div', { class: 'row' }, h('span', { class: 'label' }, t('background')), h('div', { class: 'swatches' }, BG_COLORS.map((c) => sw(c, line.bg, (v) => set((l) => { l.bg = v; }), c === 'transparent')))),
-      h('div', { class: 'row' }, h('span', { class: 'label' }, t('outline')), toggle(line.outline, () => set((l) => { l.outline = !l.outline; }))),
-      h('div', { class: 'sep' }),
-      h('div', { class: 'row' }, h('span', { class: 'label' }, t('gap')), stepper(settings.gap, (d) => change((s) => { s.gap = clamp(s.gap + d * 2, 0, 30); }))),
-      h('div', { class: 'foot' }, h('button', { class: 'link', onclick: () => change((s) => { s[styleTab] = { ...LINE }; s.gap = DEFAULTS.gap; }) }, t('reset'))),
+      h('div', { class: 'seg voices' }, voice('orig', t('original')), voice('trans', t('translated'))),
+      specimen(),
+      h('div', { class: 'cols' },
+        h('div', { class: 'col' }, h('div', { class: 'well' },
+          row(t('font'), h('select', { class: 'font', 'aria-label': t('font'), onchange: (e) => set((l) => { l.font = e.target.value; }) },
+            FONTS.map((f) => h('option', { value: f.id, selected: f.id === line.font }, typeof f.label === 'function' ? f.label() : f.label)))),
+          row(t('size'), stepper(line.size, (d) => set((l) => { l.size = clamp(l.size + d * 2, 10, 60); }))),
+          row(t('outline'), toggle(line.outline, () => set((l) => { l.outline = !l.outline; }), t('outline'))))),
+        h('div', { class: 'col' }, h('div', { class: 'well' },
+          pick(t('color'), h('div', { class: 'swatches' }, TEXT_COLORS.map((c) => sw(c, line.color, (v) => set((l) => { l.color = v; }))))),
+          pick(t('background'), h('div', { class: 'swatches' }, BG_COLORS.map((c) => bgChip(c, line.bg, (v) => set((l) => { l.bg = v; })))))))),
+      h('div', { class: 'tail' },
+        h('div', { class: 'gapctl' }, h('span', { class: 'label' }, t('gap')), stepper(settings.gap, (d) => change((s) => { s.gap = clamp(s.gap + d * 2, 0, 30); }))),
+        h('button', { class: 'ghost', onclick: () => change((s) => { s[styleTab] = { ...LINE }; s.gap = DEFAULTS.gap; }) }, t('reset'))),
     ];
   };
 
-  // The two lines as two bars: teal for the original, red for the translation; a dashed outline when hidden.
+  // The two lines as two bars: teal for the original, red for the translation; a faint bar when hidden.
   const modeGlyph = (m) => {
     const svg = document.createElementNS(SVG, 'svg');
     svg.setAttribute('viewBox', '0 0 30 16');
@@ -696,9 +717,9 @@
     svg.setAttribute('height', '16');
     svg.setAttribute('class', 'glyph');
     svg.setAttribute('aria-hidden', 'true');
-    const bar = (y, w, cls) => { const r = document.createElementNS(SVG, 'rect'); for (const [k, v] of Object.entries({ x: (30 - w) / 2 + .5, y: y + .5, width: w - 1, height: 5, rx: 2.5, class: cls })) r.setAttribute(k, v); svg.append(r); };
-    bar(1, 26, m === 'trans' ? 'off' : 'o');
-    bar(9, 20, m === 'orig' ? 'off' : 't');
+    const bar = (y, w, cls) => { const r = document.createElementNS(SVG, 'rect'); for (const [k, v] of Object.entries({ x: (30 - w) / 2, y, width: w, height: 5, rx: 2.5, class: cls })) r.setAttribute(k, v); svg.append(r); };
+    bar(1.5, 26, m === 'trans' ? 'off' : 'o');
+    bar(9.5, 19, m === 'orig' ? 'off' : 't');
     return svg;
   };
   const keycaps = () => h('div', { class: 'keys' },
@@ -726,11 +747,11 @@
       h('div', { class: 'col' },
         h('h3', { class: 'ttl' }, t('mode')),
         h('div', { class: 'seg' }, mode('both', t('modeBoth')), mode('trans', t('modeTrans')), mode('orig', t('modeOrig'))),
-        h('div', { class: 'row', style: 'margin-top:10px', title: t('smartHint') }, h('span', { class: 'label' }, t('smart')), toggle(settings.smart, () => change((s) => { s.smart = !s.smart; }))),
-        h('p', { class: 'hint' }, t('smartHint')),
-        h('div', { class: 'row', style: 'margin-top:6px', title: t('backupHint') }, h('span', { class: 'label' }, t('backup')), toggle(settings.backup, () => change((s) => { s.backup = !s.backup; }))),
-        state.trans && state.trans.via === 'google' ? h('p', { class: 'hint via' }, t('viaGoogle')) : h('p', { class: 'hint' }, t('backupHint')),
-        )),
+        h('div', { class: 'well' },
+          option(t('smart'), t('smartHint'), settings.smart, () => change((s) => { s.smart = !s.smart; })),
+          state.trans && state.trans.via === 'google'
+            ? option(t('backup'), t('viaGoogle'), settings.backup, () => change((s) => { s.backup = !s.backup; }), 'via')
+            : option(t('backup'), t('backupHint'), settings.backup, () => change((s) => { s.backup = !s.backup; }))))),
       h('div', { class: 'tail' },
         h('button', { class: 'btn', 'data-action': 'export', onclick: () => exportSrt() }, icon('download', 15), t('exportSrt')),
         keycaps())];
@@ -757,7 +778,7 @@
   const renderPanel = () => {
     if (!openPanel) return;
     const p = player();
-    ui.panel.className = 'panel' + (openPanel === 'help' ? ' sheet' : openPanel === 'trans' ? ' wide' : '');
+    ui.panel.className = 'panel' + (openPanel === 'help' ? ' sheet' : ' wide');
     ui.panel.dataset.kind = openPanel;
     ui.panel.replaceChildren(...(openPanel === 'style' ? stylePanel() : openPanel === 'trans' ? transPanel() : helpPanel()));
     ui.panel.hidden = false;
