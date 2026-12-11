@@ -47,6 +47,7 @@
       ['path', { d: 'M12.5 20.5l4-9.5 4 9.5M14 17h5', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }]],
     bubble: [['path', { d: 'M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linejoin': 'round' }],
       ['path', { d: 'M8 9.5h8M8 12.5h5', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round' }]],
+    search: [['circle', { cx: 10.5, cy: 10.5, r: 6, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8 }], ['path', { d: 'M15 15l5 5', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round' }]],
     close: [['path', { d: 'M6 6l12 12M18 6L6 18', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round' }]],
     check: [['path', { d: 'M5 12.5l4.5 4.5L19 7.5', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }]],
     download: [['path', { d: 'M12 4v11M7 10.5l5 5 5-5M5 19.5h14', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }]],
@@ -393,21 +394,23 @@
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(NS.css);
     root.adoptedStyleSheets = [sheet];
-    ui.layer = h('div', { class: 'layer' });
+    ui.layer = h('div', { class: 'layer', lang: i18n.ui });
     ui.gv = h('div', { class: 'guide v' });
     ui.gh = h('div', { class: 'guide h' });
     ui.flash = h('div', { class: 'flash' });
 
-    ui.handle = h('button', { class: 'chip handle', 'aria-label': t('drag') }, icon('dots', 14), h('span', { class: 'tip' }, t('drag')));
-    ui.menu = h('button', { class: 'chip', 'aria-label': t('menu'), onclick: () => { ui.nav.hidden = !ui.nav.hidden; if (ui.nav.hidden) closePanel(); syncOpen(); } }, icon('chevron', 14));
-    const navBtn = (name, ic, label) => h('button', { 'data-panel': name, 'aria-label': label, onclick: () => togglePanel(name) }, icon(ic, 16), h('span', { class: 'tip' }, label));
-    ui.nav = h('div', { class: 'nav', hidden: true }, navBtn('style', 'palette', t('style')), navBtn('trans', 'translate', t('translation')), navBtn('help', 'bubble', t('help')));
-    ui.bar = h('div', { class: 'bar' }, ui.handle, ui.menu, ui.nav);
+    // one small paper tab: the drag handle, then the three menus
+    ui.handle = h('button', { class: 'tb handle', 'aria-label': t('drag') }, icon('dots', 14), h('span', { class: 'tip' }, t('drag')));
+    const navBtn = (name, ic, label) => h('button', { class: 'tb', 'data-panel': name, 'aria-label': label, 'aria-expanded': 'false', onclick: () => togglePanel(name) }, icon(ic, 16), h('span', { class: 'tip' }, label));
+    ui.nav = h('div', { class: 'nav' }, navBtn('trans', 'translate', t('translation')), navBtn('style', 'palette', t('style')), navBtn('help', 'bubble', t('help')));
+    ui.bar = h('div', { class: 'bar' }, ui.handle, h('span', { class: 'rule' }), ui.nav);
     ui.o = h('span', { class: 'txt' });
     ui.t = h('span', { class: 'txt' });
     ui.lo = h('div', { class: 'line' }, ui.o);
     ui.lt = h('div', { class: 'line' }, ui.t);
     ui.box = h('div', { class: 'box settled', onmouseenter: () => { hovering = true; }, onmouseleave: () => { hovering = false; } }, ui.bar, ui.lo, ui.lt);
+    // the subtitles and the toolbar slide; measure the panel's place again once they stop
+    ui.box.addEventListener('transitionend', () => { if (openPanel && !dragging) placePanel(); });
     ui.panel = h('div', { class: 'panel', hidden: true });
     ui.layer.append(ui.gv, ui.gh, ui.box, ui.panel, ui.flash);
     root.append(ui.layer);
@@ -527,6 +530,7 @@
     fit(ui.o);
     fit(ui.t);
     place(p);
+    if (openPanel && !dragging) placePanel();   // the subtitles moved (e.g. the control bar showed): keep the panel clear of them
   };
   page.redraw = redraw;
   page.debug = () => ({ hovering, dragging, openPanel, lastText: state.lastText });
@@ -600,8 +604,11 @@
   // ====================================================================
 
   const syncOpen = () => {
-    ui.box.classList.toggle('open', !ui.nav.hidden || !!openPanel);
-    for (const b of ui.nav.querySelectorAll('button')) b.classList.toggle('on', b.dataset.panel === openPanel);
+    ui.box.classList.toggle('open', !!openPanel);
+    for (const b of ui.nav.querySelectorAll('button')) {
+      b.classList.toggle('on', b.dataset.panel === openPanel);
+      b.setAttribute('aria-expanded', b.dataset.panel === openPanel ? 'true' : 'false');
+    }
   };
   const closePanel = () => { openPanel = ''; ui.panel.hidden = true; ui.panel.replaceChildren(); syncOpen(); };
   const togglePanel = (name) => { if (openPanel === name) closePanel(); else { openPanel = name; renderPanel(); } };
@@ -651,15 +658,25 @@
   const TEXT_COLORS = ['#ffffff', '#f8c048', '#ffe9a8', '#7fd6d3', '#a6e3a1', '#d6a8d6', '#ff9a8b', '#cfcfcf'];
   const BG_COLORS = ['transparent', 'rgba(8,8,8,.4)', 'rgba(8,8,8,.6)', 'rgba(8,8,8,.75)', 'rgba(8,8,8,.92)', 'rgba(16,32,40,.85)'];
 
+  // A strip of dark "video" with a sample of the line in its current style.
+  const specimen = (line) => {
+    const W = (player() || {}).clientWidth || 0;
+    const live = ((styleTab === 'orig' ? ui.o : ui.t) || {}).textContent || '';
+    const sample = h('span', null, live.length > 34 ? live.slice(0, 32).trimEnd() + '…' : live || (styleTab === 'orig' ? 'Aa Bb Cc' : t('translated')));
+    applyLineStyle(sample, line, W);
+    sample.style.fontSize = Math.min(fontFor(line, W).px, 24) + 'px';
+    return h('div', { class: 'specimen', 'aria-hidden': 'true' }, sample);
+  };
+
   const stylePanel = () => {
     const line = settings[styleTab];
     const set = (fn) => change((s) => fn(s[styleTab]));
+    const voice = (v, label) => h('button', { class: styleTab === v ? 'on' : '', 'data-voice': v, 'aria-pressed': styleTab === v ? 'true' : 'false', onclick: () => { styleTab = v; renderPanel(); } }, label);
     return [
-      h('div', { class: 'tabs' },
-        h('button', { class: styleTab === 'orig' ? 'on' : '', onclick: () => { styleTab = 'orig'; renderPanel(); } }, t('original')),
-        h('button', { class: styleTab === 'trans' ? 'on' : '', onclick: () => { styleTab = 'trans'; renderPanel(); } }, t('translated'))),
+      h('div', { class: 'voices' }, voice('orig', t('original')), voice('trans', t('translated'))),
+      specimen(line),
       h('div', { class: 'row' }, h('span', { class: 'label' }, t('font')),
-        h('select', { class: 'font', onchange: (e) => set((l) => { l.font = e.target.value; }) },
+        h('select', { class: 'font', 'aria-label': t('font'), onchange: (e) => set((l) => { l.font = e.target.value; }) },
           FONTS.map((f) => h('option', { value: f.id, selected: f.id === line.font }, typeof f.label === 'function' ? f.label() : f.label)))),
       h('div', { class: 'row' }, h('span', { class: 'label' }, t('size')), stepper(line.size, (d) => set((l) => { l.size = clamp(l.size + d * 2, 10, 60); }))),
       h('div', { class: 'row' }, h('span', { class: 'label' }, t('color')), h('div', { class: 'swatches' }, TEXT_COLORS.map((c) => sw(c, line.color, (v) => set((l) => { l.color = v; }))))),
@@ -667,9 +684,25 @@
       h('div', { class: 'row' }, h('span', { class: 'label' }, t('outline')), toggle(line.outline, () => set((l) => { l.outline = !l.outline; }))),
       h('div', { class: 'sep' }),
       h('div', { class: 'row' }, h('span', { class: 'label' }, t('gap')), stepper(settings.gap, (d) => change((s) => { s.gap = clamp(s.gap + d * 2, 0, 30); }))),
-      h('div', { class: 'row', style: 'justify-content:flex-end' }, h('button', { class: 'link', onclick: () => change((s) => { s[styleTab] = { ...LINE }; s.gap = DEFAULTS.gap; }) }, t('reset'))),
+      h('div', { class: 'foot' }, h('button', { class: 'link', onclick: () => change((s) => { s[styleTab] = { ...LINE }; s.gap = DEFAULTS.gap; }) }, t('reset'))),
     ];
   };
+
+  // The two lines as two bars: teal for the original, red for the translation; a dashed outline when hidden.
+  const modeGlyph = (m) => {
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 30 16');
+    svg.setAttribute('width', '30');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('class', 'glyph');
+    svg.setAttribute('aria-hidden', 'true');
+    const bar = (y, w, cls) => { const r = document.createElementNS(SVG, 'rect'); for (const [k, v] of Object.entries({ x: (30 - w) / 2 + .5, y: y + .5, width: w - 1, height: 5, rx: 2.5, class: cls })) r.setAttribute(k, v); svg.append(r); };
+    bar(1, 26, m === 'trans' ? 'off' : 'o');
+    bar(9, 20, m === 'orig' ? 'off' : 't');
+    return svg;
+  };
+  const keycaps = () => h('div', { class: 'keys' },
+    [['A', t('prev')], ['S', t('replay')], ['D', t('next')]].map(([k, label]) => h('span', null, h('kbd', null, k), label)));
 
   let langQuery = '';
   const transPanel = () => {
@@ -678,28 +711,29 @@
     const q = langQuery.trim().toLowerCase();
     const shown = list.filter((x) => !q || x.name.toLowerCase().includes(q) || x.code.toLowerCase().startsWith(q));
     const langs = h('div', { class: 'langs' },
-      list.length ? shown.map((x) => h('button', { class: 'lang' + (x.code === target ? ' cur' : ''), 'data-code': x.code, onclick: () => change((s) => { s.target = x.code; }) },
-        h('span', null, x.name), x.code === target ? icon('check', 14) : null)) : h('div', { class: 'empty' }, t('noLanguages')));
-    const search = h('input', { class: 'search', type: 'text', placeholder: t('search'), value: langQuery, spellcheck: 'false' });
+      list.length ? shown.map((x) => h('button', { class: 'lang' + (x.code === target ? ' cur' : ''), 'data-code': x.code, 'aria-pressed': x.code === target ? 'true' : 'false', onclick: () => change((s) => { s.target = x.code; }) },
+        x.name)) : h('div', { class: 'empty' }, t('noLanguages')));
+    const search = h('input', { class: 'search', type: 'text', placeholder: t('search'), 'aria-label': t('search'), value: langQuery, spellcheck: 'false' });
     search.addEventListener('input', () => {
       langQuery = search.value;
       const fresh = transPanel()[0].querySelector('.langs');
       ui.panel.querySelector('.langs').replaceWith(fresh);
     });
-    const mode = (m, label) => h('button', { class: settings.mode === m ? 'on' : '', 'data-mode': m, onclick: () => change((s) => { s.mode = m; }) }, label);
+    const mode = (m, label) => h('button', { class: settings.mode === m ? 'on' : '', 'data-mode': m, 'aria-pressed': settings.mode === m ? 'true' : 'false', onclick: () => change((s) => { s.mode = m; }) }, modeGlyph(m), label);
     // Two columns (language list | the rest), so the panel stays short enough for a normal-size player.
     const nodes = [h('div', { class: 'cols' },
-      h('div', { class: 'col' }, h('h4', null, t('translateTo')), search, langs),
+      h('div', { class: 'col' }, h('h3', { class: 'ttl' }, t('translateTo')), h('div', { class: 'find' }, icon('search', 14), search), langs),
       h('div', { class: 'col' },
-        h('h4', null, t('mode')),
+        h('h3', { class: 'ttl' }, t('mode')),
         h('div', { class: 'seg' }, mode('both', t('modeBoth')), mode('trans', t('modeTrans')), mode('orig', t('modeOrig'))),
-        h('div', { class: 'row', style: 'margin-top:8px', title: t('smartHint') }, h('span', { class: 'label' }, t('smart')), toggle(settings.smart, () => change((s) => { s.smart = !s.smart; }))),
+        h('div', { class: 'row', style: 'margin-top:10px', title: t('smartHint') }, h('span', { class: 'label' }, t('smart')), toggle(settings.smart, () => change((s) => { s.smart = !s.smart; }))),
         h('p', { class: 'hint' }, t('smartHint')),
-        h('div', { class: 'row', style: 'margin-top:8px', title: t('backupHint') }, h('span', { class: 'label' }, t('backup')), toggle(settings.backup, () => change((s) => { s.backup = !s.backup; }))),
-        h('p', { class: 'hint' }, state.trans && state.trans.via === 'google' ? t('viaGoogle') : t('backupHint')),
-        h('div', { class: 'sep' }),
+        h('div', { class: 'row', style: 'margin-top:6px', title: t('backupHint') }, h('span', { class: 'label' }, t('backup')), toggle(settings.backup, () => change((s) => { s.backup = !s.backup; }))),
+        state.trans && state.trans.via === 'google' ? h('p', { class: 'hint via' }, t('viaGoogle')) : h('p', { class: 'hint' }, t('backupHint')),
+        )),
+      h('div', { class: 'tail' },
         h('button', { class: 'btn', 'data-action': 'export', onclick: () => exportSrt() }, icon('download', 15), t('exportSrt')),
-        h('div', { class: 'keys' }, t('keys'))))];
+        keycaps())];
     // scroll the current language into view once drawn
     setTimeout(() => { const cur = langs.querySelector('.cur'); if (cur) cur.scrollIntoView({ block: 'nearest' }); }, 0);
     return nodes;
@@ -710,9 +744,14 @@
     for (const sec of i18n.help()) {
       body.append(h('h5', null, sec.h));
       for (const para of sec.p || []) body.append(h('p', null, para));
-      if (sec.li) body.append(h('ul', null, sec.li.map((x) => h('li', null, x))));
+      if (sec.li) {
+        body.append(h('ul', null, sec.li.map((x) => {
+          const k = /^([ASD])\s*[:：]\s*(.+)$/.exec(x);   // "A: previous sentence" gets a keycap
+          return k ? h('li', { class: 'key' }, h('kbd', null, k[1]), k[2]) : h('li', null, x);
+        })));
+      }
     }
-    return [h('div', { class: 'head' }, h('b', null, t('help')), h('button', { class: 'chip', 'aria-label': 'close', onclick: closePanel }, icon('close', 14))), body];
+    return [h('div', { class: 'head' }, h('h3', { class: 'ttl' }, t('help')), h('button', { class: 'x', 'aria-label': 'close', onclick: closePanel }, icon('close', 15))), body];
   };
 
   const renderPanel = () => {
@@ -729,11 +768,9 @@
 
   // close menus when clicking anywhere else
   document.addEventListener('pointerdown', (e) => {
-    if (!host || (!openPanel && (!ui.nav || ui.nav.hidden))) return;
+    if (!host || !openPanel) return;
     if (e.composedPath().includes(host)) return;
     closePanel();
-    ui.nav.hidden = true;
-    syncOpen();
   }, true);
 
   // ====================================================================

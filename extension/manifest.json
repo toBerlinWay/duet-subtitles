@@ -3,7 +3,7 @@
   "name": "__MSG_extName__",
   "short_name": "Duet",
   "description": "__MSG_extDescription__",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "default_locale": "en",
   "minimum_chrome_version": "114",
   "icons": {
@@ -19,18 +19,45 @@
       "32": "icons/32.png"
     }
   },
-  "permissions": ["storage", "activeTab"],
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
   "content_scripts": [
     {
-      "matches": ["https://www.youtube.com/*"],
-      "js": ["src/split.js", "src/cache.js", "src/fallback.js", "src/strings.js", "src/style.js", "src/page.js"],
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "src/split.js",
+        "src/cache.js",
+        "src/fallback.js",
+        "src/strings.js",
+        "src/style.js",
+        "src/page.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://www.youtube.com/*"],
-      "js": ["src/bridge.js"],
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "src/bridge.js"
+      ],
       "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "popup/birds-ink.webp",
+        "popup/old-standard-400-italic.woff2"
+      ],
+      "matches": [
+        "https://www.youtube.com/*"
+      ]
     }
   ]
 }

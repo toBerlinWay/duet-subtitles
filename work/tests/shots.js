@@ -68,7 +68,6 @@ const fx = fxFile ? JSON.parse(fs.readFileSync(path.join(fixtureDir, fxFile), 'u
     };
     await shot('ui-subs.png');
     await move(await q('.txt'));
-    await click('.bar .chip:nth-child(2)');
     await shot('ui-nav.png');
     await click('.nav button[data-panel="trans"]');
     await move({ x: clip.x + 30, y: clip.y + 30 });
@@ -79,7 +78,7 @@ const fx = fxFile ? JSON.parse(fs.readFileSync(path.join(fixtureDir, fxFile), 'u
     await click('.nav button[data-panel="help"]');
     await move({ x: clip.x + 30, y: clip.y + 30 });
     await shot('ui-help.png');
-    await click('.panel .head .chip');
+    await click('.panel .head .x');
     await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 's', code: 'KeyS', windowsVirtualKeyCode: 83, nativeVirtualKeyCode: 83 });
     await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 's', code: 'KeyS', windowsVirtualKeyCode: 83, nativeVirtualKeyCode: 83 });
     await sleep(350);

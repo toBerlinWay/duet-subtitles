@@ -72,8 +72,7 @@ const fx = fxFile ? JSON.parse(fs.readFileSync(path.join(dir, fxFile), 'utf8')) 
           await sleep(350);
           await page.evaluate(`(async () => { const p = document.querySelector('#movie_player'); p.pauseVideo(); p.classList.add('ytp-autohide'); return true; })()`);
         } else {
-          await click('.bar .chip:nth-of-type(2)');
-          await click(`.nav button[data-panel="${action}"]`);
+                await click(`.nav button[data-panel="${action}"]`);
           if (action === 'trans') await page.evaluate(`(() => { const r = document.getElementById('dual-subs-host').shadowRoot; const c = r.querySelector('.lang.cur'); if (c) c.scrollIntoView({ block: 'center' }); return true; })()`);
           await page.evaluate(`(() => { const p = document.querySelector('#movie_player'); p.classList.add('ytp-autohide'); window.__dualSubs.page.redraw(true); return true; })()`);
           await sleep(300);

@@ -174,7 +174,7 @@ const check = (name, ok, detail) => { results.push({ name, ok }); console.log((o
     // ---------- 4. menu and panels ----------
     await seek(sampleAt[2].start + 0.4, false);
     await mouse('mouseMoved', await pt('.txt'));
-    const navOpened = await click('.bar .chip:nth-of-type(2)') && await page.evaluate(R(`!root.querySelector('.nav').hidden`));
+    const navOpened = await page.evaluate(R(`!!root.querySelector('.nav button[data-panel="trans"]')`));
     check('menu button opens the three icons', navOpened);
     await click('.nav button[data-panel="trans"]');
     const tp = await page.evaluate(R(`(() => { const pn = root.querySelector('.panel'); const bar = root.querySelector('.bar').getBoundingClientRect(); const box = root.querySelector('.box').getBoundingClientRect(); const r = pn.getBoundingClientRect(); const pl = document.querySelector('#movie_player').getBoundingClientRect();
@@ -188,11 +188,11 @@ const check = (name, ok, detail) => { results.push({ name, ok }); console.log((o
     await click('.search');
     await press('f');
     await press('r');
-    const filtered = await page.evaluate(R(`[...root.querySelectorAll('.lang')].map(x => x.dataset.code)`));
+    const filtered = await page.evaluate(R(`[...root.querySelectorAll('.lang')].map(x => ({ code: x.dataset.code, name: x.textContent.toLowerCase() }))`));
     await press('k');   // YouTube's play/pause key: must only type into the box
     await press('d');   // our "next sentence" key: same
     const typed = await page.evaluate(R(`({ q: root.querySelector('.search').value, state: document.querySelector('#movie_player').getPlayerState(), t: document.querySelector('#movie_player').getCurrentTime() })`));
-    check('typing in the search box filters languages and does not trigger shortcuts', typed.q === 'frkd' && filtered.length >= 1 && filtered.every((c) => c.startsWith('fr')) && typed.state !== 1 && Math.abs(typed.t - tBefore) < 0.5, JSON.stringify({ q: typed.q, filtered, state: typed.state }));
+    check('typing in the search box filters languages and does not trigger shortcuts', typed.q === 'frkd' && filtered.length >= 1 && filtered.some((x) => x.code === 'fr') && filtered.every((x) => x.code.startsWith('fr') || x.name.includes('fr')) && typed.state !== 1 && Math.abs(typed.t - tBefore) < 0.5, JSON.stringify({ q: typed.q, filtered: filtered.map((x) => x.code), state: typed.state }));
     await page.evaluate(R(`(() => { const s = root.querySelector('.search'); s.value = ''; s.dispatchEvent(new Event('input')); s.blur(); return true; })()`));
 
     // pick another language -> asks YouTube for that one
@@ -240,10 +240,10 @@ const check = (name, ok, detail) => { results.push({ name, ok }); console.log((o
 
     // help
     await click('.nav button[data-panel="help"]');
-    const help = await page.evaluate(R(`(() => { const pn = root.querySelector('.panel'); return { title: pn.querySelector('.head b').textContent, sections: pn.querySelectorAll('h5').length, text: pn.innerText }; })()`));
+    const help = await page.evaluate(R(`(() => { const pn = root.querySelector('.panel'); return { title: pn.querySelector('.head .ttl').textContent, sections: pn.querySelectorAll('h5').length, text: pn.innerText }; })()`));
     const expectTitle = EXPECT_UI[uiLang] || EXPECT_UI[uiLang.split('-')[0]] || 'How to use';
     check('how-to page opens in the browser\u2019s language', help.title === expectTitle && help.sections >= 7 && /Alt/.test(help.text), help.title + ', ' + help.sections + ' sections');
-    await click('.panel .head .chip');
+    await click('.panel .head .x');
     check('how-to page closes', await page.evaluate(R(`root.querySelector('.panel').hidden`)));
 
     // clicking elsewhere (on the video) closes the menu
@@ -253,7 +253,7 @@ const check = (name, ok, detail) => { results.push({ name, ok }); console.log((o
     await mouse('mouseReleased', pl0());
     await sleep(400);
     await page.evaluate(`document.querySelector('#movie_player').pauseVideo()`);
-    check('clicking elsewhere closes the menu', await page.evaluate(R(`root.querySelector('.nav').hidden && root.querySelector('.panel').hidden`)));
+    check('clicking elsewhere closes the menu', await page.evaluate(R(`root.querySelector('.panel').hidden`)));
 
     // ---------- 5. A / S / D ----------
     await page.evaluate(R(`(() => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); return true; })()`));
@@ -304,7 +304,6 @@ const check = (name, ok, detail) => { results.push({ name, ok }); console.log((o
     await setSettings({ pos: { x: 50, y: 82 } });
     await page.evaluate(`window.__dualSubs.page.redraw(true)`);
     await mouse('mouseMoved', await pt('.txt'));
-    await click('.bar .chip:nth-of-type(2)');
     await click('.nav button[data-panel="trans"]');
     const flip = await page.evaluate(R(`(() => { const pn = root.querySelector('.panel').getBoundingClientRect(); const box = root.querySelector('.box').getBoundingClientRect(); const pr = document.querySelector('#movie_player').getBoundingClientRect(); return { below: pn.top >= box.bottom, inside: pn.bottom <= pr.bottom + 1, boxTop: Math.round(box.top - pr.top) }; })()`));
     check('subtitles near the top: the panel opens below them', flip.below && flip.inside, JSON.stringify(flip));
