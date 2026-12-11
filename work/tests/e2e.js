@@ -230,10 +230,10 @@ const check = (name, ok, detail) => { results.push({ name, ok }); console.log((o
     // style panel
     await click('.nav button[data-panel="style"]');
     const sizeBefore = (await shown())[0].em;
-    await page.evaluate(R(`(() => { const b = [...root.querySelectorAll('.panel .stepper button')].find(x => x.textContent === '+'); b && b.click(); b && b.click(); return true; })()`));
+    await page.evaluate(R(`(() => { const r = root.querySelector('.panel .track .slide'); if (!r) return false; r.value = String(Number(r.value) + 4); r.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`));
     await sleep(700);
     const sizeAfter = (await shown())[0].em;
-    check('style panel: size + makes the text bigger', sizeAfter > sizeBefore, sizeBefore + 'px → ' + sizeAfter + 'px');
+    check('style panel: the size slider makes the text bigger', sizeAfter > sizeBefore, sizeBefore + 'px → ' + sizeAfter + 'px');
     await page.evaluate(R(`(() => { const b = root.querySelector('.panel .sw[aria-label="#f8c048"]'); b && b.click(); return true; })()`));
     await sleep(400);
     check('style panel: colour applies', await page.evaluate(R(`getComputedStyle(root.querySelector('.txt')).color === 'rgb(248, 192, 72)'`)));

@@ -13,7 +13,9 @@
  * (segments, steppers, pills); teal marks the original line, red the translation, amber means "on".
  */
 :host { all: initial; }
-.layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 50;
+/* above the player's own top and bottom bars (58, 59), so a menu that opens high is never covered by them;
+   below YouTube's own menus and pop-ups (1000+) */
+.layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 60;
   --ink: #1f2831; --soft: #3a444f; --faint: #5b6570; --hair: rgba(31,40,49,.12);
   --o: #16656a; --t: #ad4230; --on: #eea43a;
   --glass: rgba(255,255,255,.8); --glass-hi: rgba(255,255,255,.95);
@@ -68,7 +70,7 @@ svg { display: block; }
   padding: 12px 16px 14px; border-radius: 14px; color: var(--ink); color-scheme: light;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 0 1px rgba(255,255,255,.4), 0 0 0 1px rgba(31,40,49,.14), 0 22px 44px -12px rgba(0,0,0,.55), 0 3px 8px rgba(0,0,0,.18);
   scrollbar-width: thin; scrollbar-color: rgba(31,40,49,.3) transparent; }
-.panel.wide { width: min(500px, calc(100% - 16px)); }
+.panel.wide { width: min(560px, calc(100% - 16px)); }
 .ttl { margin: 0 0 8px; font: italic 400 18px/1.15 var(--serif); letter-spacing: .005em; color: var(--ink); }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; }
 .cols > .col + .col { padding-left: 18px; border-left: 1px solid rgba(255,255,255,.5); box-shadow: -1px 0 0 rgba(31,40,49,.08); }
@@ -100,11 +102,6 @@ svg { display: block; }
 .glyph .o { fill: var(--o); }
 .glyph .t { fill: var(--t); }
 .glyph .off { fill: rgba(31,40,49,.14); }
-.seg.voices { margin-bottom: 8px; }
-.seg.voices button { flex-direction: row; gap: 7px; padding: 6px 4px; font-size: 13px; }
-.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-[data-voice="orig"] .dot { background: var(--o); }
-[data-voice="trans"] .dot { background: var(--t); }
 
 /* switch: grey groove when off, amber when on, a white knob that slides */
 .switch { position: relative; width: 36px; height: 21px; flex: none; border-radius: 999px; background: rgba(31,40,49,.2);
@@ -143,44 +140,97 @@ kbd, .cap { display: inline-flex; align-items: center; justify-content: center; 
   background: var(--t); transform: rotate(-22deg); }   /* a note head marks the language being sung */
 .empty { padding: 6px 8px; color: var(--soft); }
 
-/* style panel */
-.panel[data-kind="style"] .cols { margin-top: 10px; gap: 0 12px; }
+/* ---------- style panel: a proof of both lines, then the type and the dress of the line being set ----------
+   The line being set lends the panel its colour: teal for the original, red for the translation. */
+.panel[data-kind="style"] { --acc: var(--o); --acc-lit: #6fc1bd; }
+.panel[data-kind="style"][data-voice="trans"] { --acc: var(--t); --acc-lit: #ec8a72; }
+.panel[data-kind="style"] { padding: 10px 12px 12px; }
+.panel[data-kind="style"] .cols { grid-template-columns: minmax(140px, .74fr) minmax(0, 1fr); gap: 0 10px; margin-top: 8px; }
 .panel[data-kind="style"] .cols > .col + .col { padding-left: 0; border-left: 0; box-shadow: none; }
-.panel[data-kind="style"] .well { margin-top: 0; height: 100%; box-sizing: border-box; }
-.panel[data-kind="style"] .seg.voices { max-width: 260px; }
-.pick { display: flex; flex-direction: column; gap: 8px; padding: 9px 0 11px; }
-.pick .swatches { justify-content: flex-start; gap: 5px; }
-.specimen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60px; padding: 7px 10px; border-radius: 11px; overflow: hidden;
-  background: radial-gradient(120% 160% at 25% 0%, rgba(70,84,98,.92), rgba(16,21,27,.94) 70%);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 1px 2px rgba(0,0,0,.2); }
-.specimen span { max-width: 100%; padding: .04em .38em .08em; border-radius: 4px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .15s ease; }
-.specimen .dim { opacity: .32; }
-.stepper { display: inline-flex; align-items: center; height: 28px; border-radius: 9px; background: var(--glass); box-shadow: var(--lift), inset 0 0 0 1px rgba(255,255,255,.6); }
-.stepper button { width: 28px; height: 28px; border-radius: 9px; color: var(--ink); font-size: 16px; line-height: 1; }
-.stepper button:hover { background: rgba(31,40,49,.06); }
-.stepper button:active { background: rgba(31,40,49,.12); }
-.stepper output { min-width: 30px; height: 16px; padding: 0 2px; border-left: 1px solid var(--hair); border-right: 1px solid var(--hair);
-  text-align: center; font: 600 12.5px/16px var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
-.swatches { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; justify-content: flex-end; }
-.sw { width: 18px; height: 18px; flex: none; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(31,40,49,.22), 0 1px 1.5px rgba(31,40,49,.15);
-  transition: transform .1s ease; }
-.sw:hover { transform: scale(1.12); }
-.sw.on { box-shadow: inset 0 0 0 1px rgba(31,40,49,.22), 0 0 0 2px #fff, 0 0 0 3.5px var(--ink); }
-.bgc { position: relative; width: 27px; height: 20px; flex: none; border-radius: 6px; overflow: hidden;
-  background: linear-gradient(140deg, #8a9aa8, #3b4651); box-shadow: inset 0 0 0 1px rgba(31,40,49,.2), 0 1px 1.5px rgba(31,40,49,.15); transition: transform .1s ease; }
-.bgc span { position: absolute; left: 4px; right: 4px; top: 4px; bottom: 4px; border-radius: 2px; color: #fff; font: 700 8.5px/12px var(--sans); text-align: center; }
-.bgc:hover { transform: scale(1.08); }
-.bgc.on { box-shadow: inset 0 0 0 1px rgba(31,40,49,.2), 0 0 0 2px #fff, 0 0 0 3.5px var(--ink); }
-select.font { max-width: 118px; height: 28px; padding: 0 28px 0 11px; border: 0; border-radius: 9px; appearance: none;
-  background: var(--glass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%231f2831' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 9px center / 11px no-repeat;
-  box-shadow: var(--lift), inset 0 0 0 1px rgba(255,255,255,.6); color: var(--ink); font: 500 12.5px var(--sans); cursor: pointer; }
-select.font:hover { background-color: #fff; }
-.gapctl { display: flex; align-items: center; gap: 10px; }
-.well > .custom { border-top: 0; padding: 0 0 10px; }
-.search.fontname { padding-left: 11px; }
-.fontnote { margin: 6px 0 0; padding: 0; }
+.panel[data-kind="style"] .well { margin-top: 0; }
+.panel[data-kind="style"] .switch.on { background: var(--acc); box-shadow: inset 0 1px 2px rgba(0,0,0,.2); }
+
+/* the proof: a strip of dark "video" with both lines as they look now; click a line to set it.
+   The line being set is lit and marked in the margin, like a proof; the other one steps back. */
+.stage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; padding: 5px 0; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(140% 180% at 50% 0%, rgba(44,54,66,.86), rgba(12,16,21,.9) 72%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.09), inset 0 1px 0 rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.2); }
+.vrow { position: relative; grid-column: 1 / 3; display: grid; grid-template-columns: subgrid; align-items: center; min-height: 29px;
+  padding: 0 14px 0 16px; text-align: left; transition: background .15s ease; }
+.vrow .tag { justify-self: start; font: 500 11.5px/1 var(--sans); letter-spacing: .02em; color: rgba(255,255,255,.4); transition: color .15s ease; }
+.vrow.on { background: linear-gradient(90deg, rgba(255,255,255,.1), rgba(255,255,255,.03) 55%, rgba(255,255,255,0)); }
+.vrow.on::before { content: ""; position: absolute; left: 0; top: 5px; bottom: 5px; width: 3px; border-radius: 0 3px 3px 0; background: var(--acc-lit); }
+.vrow.on .tag { color: #fff; font-weight: 600; }
+.vrow:not(.on):hover .tag { color: rgba(255,255,255,.75); }
+.vrow .sample { justify-self: center; max-width: 100%; padding: .04em .38em .08em; border-radius: 4px; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .15s ease; }
+.vrow:not(.on) .sample { opacity: .34; }
+.vrow:not(.on):hover .sample { opacity: .7; }
+.vrow:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--acc-lit); }
+.stage .reset { grid-column: 3; align-self: center; margin-right: 10px; height: 22px; padding: 0 8px; border-radius: 6px;
+  font: 500 11.5px/1 var(--sans); color: rgba(255,255,255,.5); }
+.stage .reset:hover { color: #fff; background: rgba(255,255,255,.1); }
+
+/* fonts: each name set in its own face */
+.well.fonts { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 5px 5px; }
+.faces { position: relative; flex: 1 1 0; min-height: 110px; padding: 0;
+  overflow: hidden auto; scrollbar-width: thin; scrollbar-color: rgba(31,40,49,.3) transparent; }
+.face { position: relative; display: block; box-sizing: border-box; width: 100%; margin: 1px 0; padding: 4px 10px 5px 27px; border-radius: 8px;
+  font-size: 15px; line-height: 1.3; text-align: left; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.face:hover { background: rgba(255,255,255,.42); }
+.face.cur { background: var(--glass-hi); color: var(--acc); box-shadow: var(--lift); }
+.face.cur::before { content: ""; position: absolute; left: 10px; top: 50%; width: 8px; height: 6px; margin-top: -3px; border-radius: 50%;
+  background: var(--acc); transform: rotate(-22deg); }
+.face.more { margin-top: 6px; font-size: 13px; color: var(--soft); overflow: visible; }
+.face.more::after { content: ""; position: absolute; left: 10px; right: 10px; top: -4px; border-top: 1px solid var(--hair); }
+.face.more.cur { color: var(--acc); font-size: 15px; }
+.face.editing { padding-top: 0; padding-bottom: 0; cursor: text; }
+.face.editing:focus-within { box-shadow: var(--lift), 0 0 0 2px color-mix(in srgb, var(--acc) 38%, transparent); }
+.fontname { display: block; box-sizing: border-box; width: 100%; height: 30px; padding: 0; border: 0; background: none; outline: none;
+  font: 15px var(--sans); color: var(--acc); }
+.fontname::placeholder { color: var(--faint); font: 12.5px var(--sans); }
+.fontnote { margin: 4px 0 2px; padding: 0 10px 0 27px; font-size: 11.5px; line-height: 1.35; color: var(--soft); }
 .fontnote.found { color: var(--o); }
 .fontnote.miss { color: var(--t); }
+
+/* the inspector: one row per setting, label | control | value, the columns lined up across rows */
+.well.insp { display: grid; grid-template-columns: max-content minmax(0, 1fr) 34px; column-gap: 12px; }
+.irow { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-height: 35px; }
+.irow.wide > :nth-child(2) { grid-column: 2 / -1; }
+.irow .val { text-align: right; }
+.val { font: 600 12.5px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
+.track { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.track .a { flex: none; color: var(--faint); font: 500 10.5px/1 var(--sans); }
+.track .a.l { font-size: 16px; }
+.end { display: flex; justify-content: flex-end; }
+.irow.shared { --acc: var(--soft); }
+
+/* text colours: ink dots, ringed in the voice colour when picked */
+.swatches { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; }
+.sw { width: 19px; height: 19px; flex: none; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(31,40,49,.22), 0 1px 1.5px rgba(31,40,49,.15);
+  transition: transform .1s ease; }
+.sw:hover { transform: scale(1.12); }
+.sw.on { box-shadow: inset 0 0 0 1px rgba(31,40,49,.22), 0 0 0 2px #fff, 0 0 0 3.5px var(--acc, var(--ink)); }
+
+/* sliders: a thin groove filled in the voice colour, and a white knob like the switches' */
+.slide { -webkit-appearance: none; appearance: none; display: block; flex: 1 1 auto; min-width: 0; width: 100%; height: 20px; margin: 0;
+  background: none; cursor: pointer; }
+.slide::-webkit-slider-runnable-track { height: 4px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--acc) var(--p, 50%), rgba(31,40,49,.16) var(--p, 50%)); box-shadow: inset 0 1px 1px rgba(31,40,49,.1); }
+.slide::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(31,40,49,.38), 0 0 0 .5px rgba(31,40,49,.14); transition: transform .12s ease; }
+.slide:hover::-webkit-slider-thumb { transform: scale(1.08); }
+.slide:active::-webkit-slider-thumb { transform: scale(1.14); }
+.slide:focus-visible { outline: none; }
+.slide:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 35%, transparent), 0 1px 3px rgba(31,40,49,.38); }
+/* the background: a ramp from nothing (the checks) to solid; the knob shows the shade picked */
+.slide.ramp { height: 22px; }
+.slide.ramp::-webkit-slider-runnable-track { height: 12px; border-radius: 999px;
+  background: linear-gradient(90deg, rgba(8,8,8,0), rgb(8,8,8)), repeating-conic-gradient(#c6ccd2 0 25%, #f4f5f7 0 50%) 0 0 / 8px 8px;
+  box-shadow: inset 0 0 0 1px rgba(31,40,49,.16), inset 0 1px 2px rgba(31,40,49,.12); }
+.slide.ramp::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -4px;
+  background: radial-gradient(circle, var(--thumb, transparent) 0 5.5px, transparent 6px), repeating-conic-gradient(#d6dade 0 25%, #fff 0 50%) 50% 50% / 6px 6px;
+  box-shadow: 0 0 0 2.5px #fff, 0 1px 4px 2px rgba(31,40,49,.3); }
 
 /* ---------- how-to sheet ---------- */
 .sheet { width: 344px; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -219,7 +269,7 @@ select.font:hover { background-color: #fff; }
 :lang(zh) .flash, :lang(ja) .flash, :lang(ko) .flash { font-size: 14px; }
 :lang(zh) .sheet .body h5, :lang(ja) .sheet .body h5, :lang(ko) .sheet .body h5 { font-size: 13.5px; }
 
-@media (prefers-reduced-motion: reduce) { .bar, .tb, .flash, .switch, .switch::after, .box.settled, .sw, .bgc, .seg button { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .bar, .tb, .flash, .switch, .switch::after, .box.settled, .sw, .seg button, .vrow, .vrow .tag, .vrow .sample, .slide::-webkit-slider-thumb { transition: none !important; } }
 `;
 
   // Hides YouTube's own captions while ours are showing.

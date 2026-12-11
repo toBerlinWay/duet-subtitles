@@ -126,7 +126,7 @@
   document.addEventListener('dualsubs:settings', (e) => {
     let incoming = null;
     try { incoming = JSON.parse(e.detail); } catch (err) { return; }
-    if (incoming && Number(incoming.rev) < settings.rev) return;   // an older echo of our own save
+    if (incoming && settings.rev && Number(incoming.rev) <= settings.rev) return;   // our own save coming back, or an older one
     const next = okSettings(incoming);
     if (JSON.stringify(next) === JSON.stringify(settings)) return;   // our own save coming back: nothing new (and no redraw under the caret)
     settings = next;
@@ -432,7 +432,7 @@
     ui.lt = h('div', { class: 'line' }, ui.t);
     ui.box = h('div', { class: 'box settled', onmouseenter: () => { hovering = true; }, onmouseleave: () => { hovering = false; } }, ui.bar, ui.lo, ui.lt);
     // the subtitles and the toolbar slide; measure the panel's place again once they stop
-    ui.box.addEventListener('transitionend', () => { if (openPanel && !dragging) placePanel(); });
+    ui.box.addEventListener('transitionend', () => { if (openPanel && !dragging) placePanel(); placeFlash(); });
     ui.panel = h('div', { class: 'panel', hidden: true });
     ui.layer.append(ui.gv, ui.gh, ui.box, ui.panel, ui.flash);
     root.append(ui.layer);
@@ -553,6 +553,7 @@
     fit(ui.t);
     place(p);
     if (openPanel && !dragging) placePanel();   // the subtitles moved (e.g. the control bar showed): keep the panel clear of them
+    placeFlash();
   };
   page.redraw = redraw;
   page.debug = () => ({ hovering, dragging, openPanel, lastText: state.lastText });
@@ -674,13 +675,30 @@
     class: 'sw' + (value === current ? ' on' : ''), style: '--c:' + value, 'aria-label': value, 'aria-pressed': value === current ? 'true' : 'false',
     onclick: () => onpick(value),
   });
-  // a subtitle background shown as what it is: a tiny caption on a tiny dark frame
-  const bgChip = (value, current, onpick) => h('button', {
-    class: 'bgc' + (value === current ? ' on' : ''), 'aria-label': value === 'transparent' ? 'none' : value, 'aria-pressed': value === current ? 'true' : 'false',
-    onclick: () => onpick(value),
-  }, h('span', { style: 'background:' + value }, 'Aa'));
-  const stepper = (value, onstep, unit) => h('span', { class: 'stepper' },
-    h('button', { 'aria-label': '-', onclick: () => onstep(-1) }, '−'), h('output', null, String(value), unit ? h('small', null, unit) : null), h('button', { 'aria-label': '+', onclick: () => onstep(1) }, '+'));
+  // A slider. --p is how far along the thumb is (the filled part of the track); --thumb, if given, colours its centre.
+  const slider = ({ min, max, step, value, label, cls, fmt, thumb, onlive }) => {
+    const out = h('output', { class: 'val' }, fmt(value));
+    const input = h('input', { type: 'range', class: 'slide' + (cls ? ' ' + cls : ''), min: String(min), max: String(max), step: String(step), value: String(value), 'aria-label': label });
+    const paint = () => {
+      const v = Number(input.value);
+      input.style.setProperty('--p', ((v - min) / (max - min) * 100).toFixed(1) + '%');
+      if (thumb) input.style.setProperty('--thumb', thumb(v));
+    };
+    paint();
+    input.addEventListener('input', () => { paint(); out.textContent = fmt(Number(input.value)); onlive(Number(input.value)); });
+    return { input, out };
+  };
+  // While a slider moves: change the subtitles and the proof at once, but leave the panel (and the thumb under the pointer) alone.
+  let recutFrame = 0;
+  const tweak = (fn, recut) => {
+    fn(settings);
+    settings = okSettings(settings);
+    save();
+    if (recut && state.track && !recutFrame) recutFrame = requestAnimationFrame(() => { recutFrame = 0; rebuild(); redraw(true); });
+    redraw(true);
+    const old = ui.panel.querySelector('.stage');
+    if (old) old.replaceWith(stage());
+  };
   const toggle = (on, onflip, label) => h('button', { class: 'switch' + (on ? ' on' : ''), role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': label || null, onclick: onflip });
   const row = (label, control) => h('div', { class: 'row' }, h('span', { class: 'label' }, label), control);
   // a switch with its explanation underneath
@@ -688,66 +706,109 @@
     h('div', { class: 'row' }, h('span', { class: 'label' }, label), toggle(on, onflip, label)), h('p', { class: 'hint' + (hintClass ? ' ' + hintClass : '') }, hint));
 
   const TEXT_COLORS = ['#ffffff', '#f8c048', '#ffe9a8', '#7fd6d3', '#a6e3a1', '#d6a8d6', '#ff9a8b', '#cfcfcf'];
-  const BG_COLORS = ['transparent', 'rgba(8,8,8,.4)', 'rgba(8,8,8,.6)', 'rgba(8,8,8,.75)', 'rgba(8,8,8,.92)', 'rgba(16,32,40,.85)'];
+  // The background is a dark bar of some opacity: 0 is none, 100 is solid.
+  const bgAlpha = (bg) => {
+    if (!bg || bg === 'transparent') return 0;
+    const m = /rgba?\(([^)]+)\)/.exec(bg);
+    const parts = m ? m[1].split(',').map((x) => parseFloat(x)) : [];
+    return parts.length > 3 && Number.isFinite(parts[3]) ? parts[3] : 1;
+  };
+  const bgOf = (pct) => (pct <= 0 ? 'transparent' : 'rgba(8,8,8,' + Math.round(pct) / 100 + ')');
 
-  // Both lines on a dark "video" frame, as they look now; the line being edited is the bright one.
-  const specimen = () => {
+  // The proof: both lines as they look on the video. Each is a button; the one being set is lit, with its colour tag.
+  const stage = () => {
     const W = (player() || {}).clientWidth || 0;
-    const cut = (s) => (s.length > 30 ? s.slice(0, 28).trimEnd() + '…' : s);
-    const make = (v) => {
+    const short = (x) => (x.length > 34 ? x.slice(0, 32).trimEnd() + '…' : x);
+    const voiceRow = (v, tag) => {
       const line = settings[v];
       const live = ((v === 'orig' ? ui.o : ui.t) || {}).textContent || '';
-      const el = h('span', { class: v === styleTab ? '' : 'dim' }, cut(live || (v === 'orig' ? 'The original line' : t('translated'))));
-      applyLineStyle(el, line, W);
-      el.style.fontSize = Math.min(fontFor(line, W).px, 17) + 'px';
-      return el;
+      const sample = h('span', { class: 'sample' }, short(live || (v === 'orig' ? 'The original line' : t('translated'))));
+      applyLineStyle(sample, line, W);
+      sample.style.fontSize = Math.min(fontFor(line, W).px, 16) + 'px';
+      return h('button', { class: 'vrow' + (v === styleTab ? ' on' : ''), 'data-voice': v, 'aria-pressed': v === styleTab ? 'true' : 'false',
+        onclick: () => { if (styleTab !== v) { styleTab = v; renderPanel(); } } }, h('span', { class: 'tag' }, tag), sample);
     };
-    const o = make('orig');
-    const tr = make('trans');
-    tr.style.marginTop = Math.min(settings.gap, 12) + 'px';
-    return h('div', { class: 'specimen', 'aria-hidden': 'true' }, o, tr);
+    const o = voiceRow('orig', t('original'));
+    const tr = voiceRow('trans', t('translated'));
+    o.style.gridRow = '1';
+    tr.style.gridRow = '2';
+    tr.style.marginTop = Math.min(settings.gap, 8) + 'px';
+    // reset belongs to the line being set, so it sits at that line's end
+    const reset = h('button', { class: 'reset', style: 'grid-row:' + (styleTab === 'orig' ? 1 : 2) + (styleTab === 'trans' ? ';margin-top:' + Math.min(settings.gap, 8) + 'px' : ''),
+      onclick: () => change((s) => { s[styleTab] = { ...LINE }; s.gap = DEFAULTS.gap; }) }, t('reset'));
+    return h('div', { class: 'stage' }, o, tr, reset);
   };
 
-  // "Custom…": type the name of a font on this computer; it applies on Enter or when the field loses focus.
+  // "Custom…": the selected row itself becomes a field for the name of a font on this computer;
+  // it applies on Enter or when the field loses focus, and a line underneath says whether the font was found.
   let focusCustom = false;
-  const customFontField = (line, set) => {
-    const note = h('p', { class: 'hint fontnote' });
+  const customFontRow = (line, set) => {
+    const note = h('p', { class: 'fontnote' });
     const check = (name) => {
       const n = cleanFontName(name);
       note.textContent = !n ? t('customFontHint') : hasFont(n) ? t('fontFound') : t('fontMissing');
-      note.className = 'hint fontnote' + (n && !hasFont(n) ? ' miss' : n ? ' found' : '');
+      note.className = 'fontnote' + (n && !hasFont(n) ? ' miss' : n ? ' found' : '');
     };
-    const input = h('input', { class: 'search fontname', type: 'text', value: line.custom, placeholder: t('customFontPh'), 'aria-label': t('customFont'), spellcheck: 'false', autocomplete: 'off' });
+    const input = h('input', { class: 'fontname', type: 'text', value: line.custom, placeholder: t('customFontPh'), 'aria-label': t('customFont'), spellcheck: 'false', autocomplete: 'off' });
+    if (line.custom) input.style.fontFamily = '"' + line.custom + '", var(--sans)';
     const apply = () => { const n = cleanFontName(input.value); if (n !== line.custom) set((l) => { l.custom = n; }); };
     input.addEventListener('input', () => check(input.value));
     input.addEventListener('change', apply);
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); input.blur(); } });
     check(line.custom);
     if (focusCustom) { focusCustom = false; setTimeout(() => input.focus(), 0); }
-    return h('div', { class: 'custom' }, input, note);
+    return [h('div', { class: 'face cur more editing', 'data-font': 'custom' }, input), note];
+  };
+
+  // Every font set in itself, like a type specimen. "Custom…" sits last and opens its name field in place.
+  const fontList = (line, set) => {
+    const prev = ui.panel.querySelector('.faces');
+    const keep = prev && prev.dataset.voice === styleTab ? prev.scrollTop : null;
+    const list = h('div', { class: 'faces', 'data-voice': styleTab });
+    for (const f of FONTS) {
+      const cur = f.id === line.font;
+      const custom = f.id === 'custom';
+      if (custom && cur) { list.append(...customFontRow(line, set)); continue; }
+      const label = typeof f.label === 'function' ? f.label() : f.label;
+      const b = h('button', { class: 'face' + (cur ? ' cur' : '') + (custom ? ' more' : ''), 'data-font': f.id, 'aria-pressed': cur ? 'true' : 'false',
+        onclick: () => {
+          if (custom) focusCustom = true;
+          if (!cur) set((l) => { l.font = f.id; });
+        } }, label);
+      if (!custom) b.style.fontFamily = f.css;
+      list.append(b);
+    }
+    setTimeout(() => {
+      if (keep !== null) { list.scrollTop = keep; if (line.font !== 'custom') return; }
+      const c = line.font === 'custom' ? list.querySelector('.editing') : list.querySelector('.cur');
+      if (!c) return;
+      const top = c.offsetTop;
+      const need = line.font === 'custom' ? c.offsetHeight + 24 : c.offsetHeight;   // the field and the line under it
+      if (top < list.scrollTop || top + need > list.scrollTop + list.clientHeight) list.scrollTop = Math.max(0, top - (list.clientHeight - need) / 2);
+    }, 0);
+    return list;
   };
 
   const stylePanel = () => {
     const line = settings[styleTab];
     const set = (fn) => change((s) => fn(s[styleTab]));
-    const voice = (v, label) => h('button', { class: styleTab === v ? 'on' : '', 'data-voice': v, 'aria-pressed': styleTab === v ? 'true' : 'false', onclick: () => { styleTab = v; renderPanel(); } }, h('i', { class: 'dot' }), label);
-    const pick = (label, control) => h('div', { class: 'pick' }, h('span', { class: 'label' }, label), control);
+    const size = slider({ min: 10, max: 60, step: 1, value: line.size, label: t('size'), fmt: String, onlive: (v) => tweak((s) => { s[styleTab].size = v; }, true) });
+    const bg = slider({ min: 0, max: 100, step: 5, value: Math.round(bgAlpha(line.bg) * 20) * 5, label: t('background'), cls: 'ramp', fmt: (v) => v + '%',
+      thumb: (v) => bgOf(v), onlive: (v) => tweak((s) => { s[styleTab].bg = bgOf(v); }) });
+    const gap = slider({ min: 0, max: 30, step: 1, value: settings.gap, label: t('gap'), fmt: String, onlive: (v) => tweak((s) => { s.gap = v; }) });
+    // one inspector row: label | control | value, the columns shared by all rows
+    const irow = (label, control, out, cls) => h('div', { class: 'irow' + (cls ? ' ' + cls : '') }, h('span', { class: 'label' }, label), control, out || null);
     return [
-      h('div', { class: 'seg voices' }, voice('orig', t('original')), voice('trans', t('translated'))),
-      specimen(),
+      stage(),
       h('div', { class: 'cols' },
-        h('div', { class: 'col' }, h('div', { class: 'well' },
-          row(t('font'), h('select', { class: 'font', 'aria-label': t('font'), onchange: (e) => { if (e.target.value === 'custom') focusCustom = true; set((l) => { l.font = e.target.value; }); } },
-            FONTS.map((f) => h('option', { value: f.id, selected: f.id === line.font }, typeof f.label === 'function' ? f.label() : f.label)))),
-          line.font === 'custom' ? customFontField(line, set) : null,
-          row(t('size'), stepper(line.size, (d) => set((l) => { l.size = clamp(l.size + d * 2, 10, 60); }))),
-          row(t('outline'), toggle(line.outline, () => set((l) => { l.outline = !l.outline; }), t('outline'))))),
-        h('div', { class: 'col' }, h('div', { class: 'well' },
-          pick(t('color'), h('div', { class: 'swatches' }, TEXT_COLORS.map((c) => sw(c, line.color, (v) => set((l) => { l.color = v; }))))),
-          pick(t('background'), h('div', { class: 'swatches' }, BG_COLORS.map((c) => bgChip(c, line.bg, (v) => set((l) => { l.bg = v; })))))))),
-      h('div', { class: 'tail' },
-        h('div', { class: 'gapctl' }, h('span', { class: 'label' }, t('gap')), stepper(settings.gap, (d) => change((s) => { s.gap = clamp(s.gap + d * 2, 0, 30); }))),
-        h('button', { class: 'ghost', onclick: () => change((s) => { s[styleTab] = { ...LINE }; s.gap = DEFAULTS.gap; }) }, t('reset'))),
+        h('div', { class: 'col' }, h('div', { class: 'well fonts', role: 'group', 'aria-label': t('font') }, fontList(line, set))),
+        h('div', { class: 'col' },
+          h('div', { class: 'well insp' },
+            irow(t('size'), h('div', { class: 'track' }, h('span', { class: 'a s', 'aria-hidden': 'true' }, 'A'), size.input, h('span', { class: 'a l', 'aria-hidden': 'true' }, 'A')), size.out),
+            irow(t('color'), h('div', { class: 'swatches' }, TEXT_COLORS.map((c) => sw(c, line.color, (v) => set((l) => { l.color = v; })))), null, 'wide'),
+            irow(t('background'), bg.input, bg.out),
+            irow(t('outline'), h('div', { class: 'end' }, toggle(line.outline, () => set((l) => { l.outline = !l.outline; }), t('outline'))), null, 'wide'),
+            irow(t('gap'), gap.input, gap.out, 'shared')))),
     ];
   };
 
@@ -822,6 +883,7 @@
     const p = player();
     ui.panel.className = 'panel' + (openPanel === 'help' ? ' sheet' : ' wide');
     ui.panel.dataset.kind = openPanel;
+    if (openPanel === 'style') ui.panel.dataset.voice = styleTab; else delete ui.panel.dataset.voice;
     // keep the caret in the font-name field if the panel is redrawn while it is being typed in
     const typing = root && root.activeElement && root.activeElement.classList.contains('fontname') ? root.activeElement.selectionStart : null;
     ui.panel.replaceChildren(...(openPanel === 'style' ? stylePanel() : openPanel === 'trans' ? transPanel() : helpPanel()));
@@ -843,14 +905,21 @@
   // A / S / D: previous, replay, next sentence
   // ====================================================================
 
+  // just above the subtitles, where the eyes already are (below them if they sit at the top). Placed again
+  // whenever the subtitles move or grow, so a longer sentence after the jump never ends up under it.
+  function placeFlash() {   // a declaration, so redraw() can call it before this part of the file has run
+    if (!ui.flash || !ui.flash.classList.contains('show')) return;
+    const fh = ui.flash.offsetHeight || 38;
+    const above = ui.box.offsetTop - fh - 12;
+    ui.flash.style.left = Math.round(ui.box.offsetLeft + ui.box.offsetWidth / 2) + 'px';
+    ui.flash.style.top = Math.round(above >= 8 ? above : ui.box.offsetTop + ui.box.offsetHeight + 12) + 'px';
+  }
   const flash = (dir) => {
     if (!ui.flash) return;
     const [k, label] = dir < 0 ? ['A', t('prev')] : dir > 0 ? ['D', t('next')] : ['S', t('replay')];
     ui.flash.replaceChildren(h('span', { class: 'cap' }, k), h('span', null, label));
-    // show it just above the subtitles, where the eyes already are
-    ui.flash.style.left = Math.round(ui.box.offsetLeft + ui.box.offsetWidth / 2) + 'px';
-    ui.flash.style.top = Math.max(8, ui.box.offsetTop - 56) + 'px';
     ui.flash.classList.add('show');
+    placeFlash();
     clearTimeout(flash.timer);
     flash.timer = setTimeout(() => ui.flash.classList.remove('show'), 900);
   };
