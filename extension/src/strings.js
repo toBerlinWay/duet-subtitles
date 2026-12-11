@@ -20,6 +20,7 @@
       limited: 'YouTube is not giving translations right now. Duet will try again shortly.',
       backup: 'Backup translation', backupHint: 'When YouTube won\'t translate, use Google Translate. The subtitle text is sent to Google.', viaGoogle: 'Translated by Google',
       failed: 'Could not load the translation.',
+      customFont: "Custom…", customFontPh: "Font name, then Enter", customFontHint: "Any font installed on this computer", fontFound: "Found on this computer", fontMissing: "Not on this computer, using the default",
     },
     'zh-Hans': {
       style: '样式', translation: '翻译', help: '使用说明', drag: '拖动', menu: '菜单',
@@ -33,6 +34,7 @@
       limited: 'YouTube 暂时未提供翻译。Duet 稍后会重试。',
       backup: '备用翻译', backupHint: 'YouTube 无法翻译时使用 Google 翻译。字幕文本会发送给 Google。', viaGoogle: '由 Google 翻译',
       failed: '翻译加载失败。',
+      customFont: "自定义…", customFontPh: "字体名称，按 Enter", customFontHint: "本机已安装的任意字体", fontFound: "已在本机找到", fontMissing: "本机未找到，使用默认字体",
     },
     'zh-Hant': {
       style: '樣式', translation: '翻譯', help: '使用說明', drag: '拖動', menu: '選單',
@@ -46,6 +48,7 @@
       limited: 'YouTube 目前未提供翻譯。Duet 稍後會重試。',
       backup: '備用翻譯', backupHint: 'YouTube 無法翻譯時，改用 Google 翻譯。字幕文字會傳送至 Google。', viaGoogle: '由 Google 翻譯',
       failed: '翻譯載入失敗。',
+      customFont: "自訂…", customFontPh: "字型名稱，按 Enter", customFontHint: "這台電腦已安裝的任何字型", fontFound: "已在這台電腦找到", fontMissing: "這台電腦找不到，改用預設字型",
     },
     ja: {
       style: 'スタイル', translation: '翻訳', help: '使い方', drag: 'ドラッグで移動', menu: 'メニュー',
@@ -59,6 +62,7 @@
       limited: '現在 YouTube から翻訳を取得できません。Duet がまもなく再試行します。',
       backup: '予備の翻訳', backupHint: 'YouTube で翻訳できないときは Google 翻訳を使います。字幕テキストは Google に送信されます。', viaGoogle: 'Google による翻訳',
       failed: '翻訳を読み込めませんでした。',
+      customFont: "カスタム…", customFontPh: "フォント名（Enterで確定）", customFontHint: "このPCにインストール済みのフォント", fontFound: "このPCで見つかりました", fontMissing: "このPCにないためデフォルトを使用",
     },
     ko: {
       style: '스타일', translation: '번역', help: '사용 방법', drag: '드래그해서 이동', menu: '메뉴',
@@ -72,6 +76,7 @@
       limited: '지금 YouTube에서 번역을 제공하지 않습니다. Duet이 잠시 후 다시 시도합니다.',
       backup: '대체 번역', backupHint: 'YouTube에서 번역되지 않을 때 Google 번역을 사용합니다. 자막 텍스트가 Google로 전송됩니다.', viaGoogle: 'Google에서 번역함',
       failed: '번역을 불러오지 못했습니다.',
+      customFont: "사용자 지정…", customFontPh: "글꼴 이름 입력 후 Enter", customFontHint: "이 컴퓨터에 설치된 모든 글꼴", fontFound: "이 컴퓨터에서 찾음", fontMissing: "이 컴퓨터에 없어 기본 글꼴 사용",
     },
     de: {
       style: 'Stil', translation: 'Übersetzung', help: 'Anleitung', drag: 'Zum Verschieben ziehen', menu: 'Menü',
@@ -85,6 +90,7 @@
       limited: 'YouTube liefert derzeit keine Übersetzungen. Duet versucht es gleich erneut.',
       backup: 'Ersatzübersetzung', backupHint: 'Wenn YouTube nicht übersetzt, wird Google Übersetzer verwendet. Der Untertiteltext wird an Google gesendet.', viaGoogle: 'Übersetzt von Google',
       failed: 'Die Übersetzung konnte nicht geladen werden.',
+      customFont: "Benutzerdefiniert…", customFontPh: "Schriftart, dann Enter", customFontHint: "Jede auf diesem Computer installierte Schriftart", fontFound: "Auf diesem Computer gefunden", fontMissing: "Nicht auf diesem Computer, Standard wird genutzt",
     },
     fr: {
       style: 'Style', translation: 'Traduction', help: 'Mode d’emploi', drag: 'Glisser pour déplacer', menu: 'Menu',
@@ -98,6 +104,7 @@
       limited: 'YouTube ne fournit pas de traductions pour le moment. Duet va bientôt réessayer.',
       backup: 'Traduction de secours', backupHint: 'Utilise Google Traduction si YouTube ne traduit pas. Le texte des sous-titres est envoyé à Google.', viaGoogle: 'Traduit par Google',
       failed: 'Impossible de charger la traduction.',
+      customFont: "Personnalisée…", customFontPh: "Nom de police, puis Entrée", customFontHint: "Toute police installée sur cet ordinateur", fontFound: "Trouvée sur cet ordinateur", fontMissing: "Absente de cet ordinateur, police par défaut utilisée",
     },
     es: {
       style: 'Estilo', translation: 'Traducción', help: 'Cómo usar', drag: 'Arrastra para mover', menu: 'Menú',
@@ -111,6 +118,7 @@
       limited: 'YouTube no ofrece traducciones en este momento. Duet volverá a intentarlo pronto.',
       backup: 'Traducción de respaldo', backupHint: 'Usa el Traductor de Google cuando YouTube no traduce. El texto de los subtítulos se envía a Google.', viaGoogle: 'Traducido por Google',
       failed: 'No se pudo cargar la traducción.',
+      customFont: "Personalizada…", customFontPh: "Nombre de fuente y Enter", customFontHint: "Cualquier fuente instalada en este equipo", fontFound: "Encontrada en este equipo", fontMissing: "No está en este equipo, se usa la predeterminada",
     },
     pt: {
       style: 'Estilo', translation: 'Tradução', help: 'Como usar', drag: 'Arraste para mover', menu: 'Menu',
@@ -124,6 +132,7 @@
       limited: 'O YouTube não está fornecendo traduções no momento. O Duet tentará novamente em breve.',
       backup: 'Tradução alternativa', backupHint: 'Usa o Google Tradutor quando o YouTube não traduzir. O texto das legendas é enviado para o Google.', viaGoogle: 'Traduzido pelo Google',
       failed: 'Não foi possível carregar a tradução.',
+      customFont: "Personalizada…", customFontPh: "Nome da fonte e Enter", customFontHint: "Qualquer fonte instalada neste computador", fontFound: "Encontrada neste computador", fontMissing: "Não está neste computador, usando a padrão",
     },
   };
 

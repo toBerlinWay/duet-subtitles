@@ -3,7 +3,7 @@
   "name": "__MSG_extName__",
   "short_name": "Duet",
   "description": "__MSG_extDescription__",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "default_locale": "en",
   "minimum_chrome_version": "114",
   "icons": {
@@ -53,7 +53,9 @@
     {
       "resources": [
         "popup/birds-ink.webp",
-        "popup/old-standard-400-italic.woff2"
+        "popup/old-standard-400-italic.woff2",
+        "popup/old-standard-400.woff2",
+        "popup/old-standard-700.woff2"
       ],
       "matches": [
         "https://www.youtube.com/*"

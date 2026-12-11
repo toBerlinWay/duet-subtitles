@@ -79,15 +79,18 @@
     if (/^pt-PT/i.test(browserLang)) return 'pt-PT';
     return browserLang.split('-')[0].toLowerCase();
   };
-  const LINE = { font: '', size: 20, color: '#ffffff', bg: 'rgba(8,8,8,.75)', outline: false };
+  const LINE = { font: '', size: 20, color: '#ffffff', bg: 'rgba(8,8,8,.75)', outline: false, custom: '' };
   const DEFAULTS = { enabled: true, target: defaultTarget(), mode: 'both', smart: true, backup: true, orig: { ...LINE }, trans: { ...LINE }, gap: 4, pos: { x: 50, y: 8 }, rev: 0 };
   const COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/i;
+  // a font name typed by the user: keep it a plain name so it cannot break out of the CSS
+  const cleanFontName = (v) => (typeof v === 'string' ? v.replace(/["'\\;{}<>,\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 64) : '');
   const okLine = (src, def) => ({
     font: typeof (src && src.font) === 'string' ? src.font : def.font,
     size: clamp(Number(src && src.size) || def.size, 10, 60),
     color: src && COLOR.test(src.color) ? src.color : def.color,
     bg: src && COLOR.test(src.bg) ? src.bg : def.bg,
     outline: typeof (src && src.outline) === 'boolean' ? src.outline : def.outline,
+    custom: cleanFontName(src && src.custom),
   });
   const okSettings = (src) => {
     const s = src && typeof src === 'object' ? src : {};
@@ -124,7 +127,9 @@
     let incoming = null;
     try { incoming = JSON.parse(e.detail); } catch (err) { return; }
     if (incoming && Number(incoming.rev) < settings.rev) return;   // an older echo of our own save
-    settings = okSettings(incoming);
+    const next = okSettings(incoming);
+    if (JSON.stringify(next) === JSON.stringify(settings)) return;   // our own save coming back: nothing new (and no redraw under the caret)
+    settings = next;
     onSettings();
   });
 
@@ -301,6 +306,8 @@
 
   const FONTS = [
     { id: '', label: () => t('defaultFont'), css: '"YouTube Noto", Roboto, Arial, "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif' },
+    // the serif of Duet's own menus (Latin only; Chinese, Japanese and Korean fall back to the default sans)
+    { id: 'duet', label: 'Old Standard', css: '"Duet Serif", Georgia, "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif' },
     { id: 'roboto', label: 'Roboto', css: 'Roboto, Arial, sans-serif' },
     { id: 'arial', label: 'Arial', css: 'Arial, Helvetica, sans-serif' },
     { id: 'segoe', label: 'Segoe UI', css: '"Segoe UI", system-ui, sans-serif' },
@@ -311,13 +318,28 @@
     { id: 'jp', label: 'Yu Gothic / Hiragino', css: '"Yu Gothic UI", "Yu Gothic", "Hiragino Sans", "Noto Sans CJK JP", sans-serif' },
     { id: 'kr', label: 'Malgun Gothic', css: '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif' },
     { id: 'mono', label: 'Monospace', css: 'Consolas, "SF Mono", Menlo, monospace' },
+    { id: 'custom', label: () => t('customFont'), css: '' },   // any font installed on this computer, by name
   ];
-  const fontCss = (id) => (FONTS.find((f) => f.id === id) || FONTS[0]).css;
+  const fontCss = (line) => {
+    if (line.font === 'custom') return line.custom ? '"' + line.custom + '", ' + FONTS[0].css : FONTS[0].css;
+    return (FONTS.find((f) => f.id === line.font && f.css) || FONTS[0]).css;
+  };
+  // Is a font with this name installed? Text drawn in it must differ in width from the generic fallbacks.
+  const SAMPLE = 'mmmmmmmmmmwwwwwlli 0123 永和九年 あいアイ 한국어';
+  const hasFont = (name) => {
+    if (!name || !ctx2d) return false;
+    return ['monospace', 'serif', 'sans-serif'].some((g) => {
+      ctx2d.font = '32px ' + g;
+      const base = ctx2d.measureText(SAMPLE).width;
+      ctx2d.font = '32px "' + name + '", ' + g;
+      return Math.abs(ctx2d.measureText(SAMPLE).width - base) > 0.5;
+    });
+  };
   // Font sizes grow with the player: 20 at the setting means about 19 px in a normal player and 25 px full screen.
   const scaleFor = (w) => clamp(0.474 + 0.00047 * w, 0.6, 1.25);
   const fontFor = (line, w) => {
     const px = Math.round(line.size * scaleFor(w) * 10) / 10;
-    return { px, css: (line.outline ? '600 ' : '') + px + 'px ' + fontCss(line.font) };
+    return { px, css: (line.outline ? '600 ' : '') + px + 'px ' + fontCss(line) };
   };
 
   const ctx2d = document.createElement('canvas').getContext('2d');
@@ -686,6 +708,25 @@
     return h('div', { class: 'specimen', 'aria-hidden': 'true' }, o, tr);
   };
 
+  // "Custom…": type the name of a font on this computer; it applies on Enter or when the field loses focus.
+  let focusCustom = false;
+  const customFontField = (line, set) => {
+    const note = h('p', { class: 'hint fontnote' });
+    const check = (name) => {
+      const n = cleanFontName(name);
+      note.textContent = !n ? t('customFontHint') : hasFont(n) ? t('fontFound') : t('fontMissing');
+      note.className = 'hint fontnote' + (n && !hasFont(n) ? ' miss' : n ? ' found' : '');
+    };
+    const input = h('input', { class: 'search fontname', type: 'text', value: line.custom, placeholder: t('customFontPh'), 'aria-label': t('customFont'), spellcheck: 'false', autocomplete: 'off' });
+    const apply = () => { const n = cleanFontName(input.value); if (n !== line.custom) set((l) => { l.custom = n; }); };
+    input.addEventListener('input', () => check(input.value));
+    input.addEventListener('change', apply);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); apply(); input.blur(); } });
+    check(line.custom);
+    if (focusCustom) { focusCustom = false; setTimeout(() => input.focus(), 0); }
+    return h('div', { class: 'custom' }, input, note);
+  };
+
   const stylePanel = () => {
     const line = settings[styleTab];
     const set = (fn) => change((s) => fn(s[styleTab]));
@@ -696,8 +737,9 @@
       specimen(),
       h('div', { class: 'cols' },
         h('div', { class: 'col' }, h('div', { class: 'well' },
-          row(t('font'), h('select', { class: 'font', 'aria-label': t('font'), onchange: (e) => set((l) => { l.font = e.target.value; }) },
+          row(t('font'), h('select', { class: 'font', 'aria-label': t('font'), onchange: (e) => { if (e.target.value === 'custom') focusCustom = true; set((l) => { l.font = e.target.value; }); } },
             FONTS.map((f) => h('option', { value: f.id, selected: f.id === line.font }, typeof f.label === 'function' ? f.label() : f.label)))),
+          line.font === 'custom' ? customFontField(line, set) : null,
           row(t('size'), stepper(line.size, (d) => set((l) => { l.size = clamp(l.size + d * 2, 10, 60); }))),
           row(t('outline'), toggle(line.outline, () => set((l) => { l.outline = !l.outline; }), t('outline'))))),
         h('div', { class: 'col' }, h('div', { class: 'well' },
@@ -780,9 +822,12 @@
     const p = player();
     ui.panel.className = 'panel' + (openPanel === 'help' ? ' sheet' : ' wide');
     ui.panel.dataset.kind = openPanel;
+    // keep the caret in the font-name field if the panel is redrawn while it is being typed in
+    const typing = root && root.activeElement && root.activeElement.classList.contains('fontname') ? root.activeElement.selectionStart : null;
     ui.panel.replaceChildren(...(openPanel === 'style' ? stylePanel() : openPanel === 'trans' ? transPanel() : helpPanel()));
     ui.panel.hidden = false;
     ui.panel.style.maxHeight = '';
+    if (typing !== null) { const f = ui.panel.querySelector('.fontname'); if (f) { f.focus(); f.setSelectionRange(typing, typing); } }
     syncOpen();
     placePanel();
   };
@@ -893,6 +938,10 @@
   // ====================================================================
 
   function onSettings() {
+    // the bundled serif loads on first use; cut the sentences again once its real widths are known
+    if ((settings.orig.font === 'duet' || settings.trans.font === 'duet') && document.fonts && document.fonts.load) {
+      Promise.all([document.fonts.load('400 20px "Duet Serif"'), document.fonts.load('700 20px "Duet Serif"')]).then((f) => { if (f.some((x) => x.length) && state.track) rebuild(); }).catch(() => {});
+    }
     if (state.track) {
       if (state.trans && state.trans.lang !== resolvedTarget()) state.trans = null;
       if (state.trans && state.trans.via === 'google' && !settings.backup) { state.trans = null; state.track.backupFor = null; }

@@ -176,6 +176,11 @@ select.font { max-width: 118px; height: 28px; padding: 0 28px 0 11px; border: 0;
   box-shadow: var(--lift), inset 0 0 0 1px rgba(255,255,255,.6); color: var(--ink); font: 500 12.5px var(--sans); cursor: pointer; }
 select.font:hover { background-color: #fff; }
 .gapctl { display: flex; align-items: center; gap: 10px; }
+.well > .custom { border-top: 0; padding: 0 0 10px; }
+.search.fontname { padding-left: 11px; }
+.fontnote { margin: 6px 0 0; padding: 0; }
+.fontnote.found { color: var(--o); }
+.fontnote.miss { color: var(--t); }
 
 /* ---------- how-to sheet ---------- */
 .sheet { width: 344px; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
